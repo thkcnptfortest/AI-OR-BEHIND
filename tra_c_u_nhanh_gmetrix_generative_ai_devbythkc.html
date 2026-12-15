@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra Cứu Nhanh GMetrix — devbyThkc</title>
+  <!-- Tải Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cấu hình Tailwind Dark Mode & Font Inter -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Tùy chỉnh thanh cuộn mượt mà */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Thanh Header & Khu vực tìm kiếm dính trên đầu -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 sm:py-4">
+      <!-- Dòng tiêu đề & Badge thương hiệu devbyThkc + Nút Dark Mode -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+            AI
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Tra Cứu Nhanh GMetrix
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800 shadow-sm">
+                devbyThkc
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Generative AI Foundations • Gõ 4 số cuối Mã ID hoặc từ khóa để tra
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Nút Mở/Đóng tất cả giải thích (chỉ hiện khi có kết quả tìm kiếm) -->
+          <button
+            id="toggleAllExplainBtn"
+            type="button"
+            class="hidden px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition items-center gap-1.5"
+            title="Mở hoặc đóng toàn bộ phần giải thích chi tiết"
+          >
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="toggleAllText">Mở giải thích</span>
+          </button>
+
+          <!-- Nút chuyển Dark/Light Mode -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+            aria-label="Chuyển chế độ Sáng / Tối"
+            title="Chuyển chế độ Sáng / Tối"
+          >
+            <svg id="sunIcon" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="moonIcon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ô tìm kiếm siêu tốc có tiền tố "45 —" + Nút Xóa (× / Esc) -->
+      <div class="relative flex items-center gap-2">
+        <div class="relative flex-1 flex items-center rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-indigo-500/40 focus-within:border-indigo-600 dark:focus-within:border-indigo-400 focus-within:bg-white dark:focus-within:bg-slate-900 transition shadow-inner overflow-hidden">
+          <!-- Nhãn tiền tố cố định 45 — -->
+          <div class="pl-3.5 pr-2.5 py-3 flex items-center gap-1.5 select-none border-r border-slate-200/90 dark:border-slate-700/90 bg-slate-200/50 dark:bg-slate-800/90">
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span class="font-mono font-extrabold text-sm sm:text-base text-indigo-700 dark:text-indigo-300 tracking-wider">
+              45 —
+            </span>
+          </div>
+
+          <input
+            id="searchInput"
+            type="text"
+            autofocus
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Nhập 4 số cuối ID (vd: 7214) hoặc từ khóa..."
+            class="w-full px-3 py-3 text-base sm:text-lg font-medium bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none"
+          />
+        </div>
+
+        <button
+          id="clearSearchBtn"
+          type="button"
+          class="px-3.5 sm:px-4 py-3 rounded-2xl font-semibold text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 dark:text-rose-300 dark:border-rose-800/70 transition whitespace-nowrap flex items-center gap-1.5 shadow-sm"
+          title="Nhấn phím Esc bất kỳ lúc nào để xóa nhanh"
+        >
+          <span class="text-base leading-none font-bold">×</span>
+          <span>Xóa</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-slate-800 rounded border border-rose-200 dark:border-rose-700">Esc</kbd>
+        </button>
+      </div>
+
+      <!-- Thanh trạng thái số lượng kết quả khớp (chỉ hiện khi đang tra cứu) -->
+      <div id="statusBar" class="hidden items-center justify-between gap-2 mt-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <span>Tìm thấy <strong id="resultCount" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">0</strong> kết quả khớp</span>
+        <span>Nhấn <kbd class="px-1.5 py-0.5 font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">Esc</kbd> để xóa &amp; tra mã mới</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Thông báo Toast khi Copy -->
+    <div
+      id="toastNotification"
+      class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-200 bg-slate-900 dark:bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg font-medium text-sm flex items-center gap-2"
+    >
+      <svg class="w-4 h-4 text-emerald-400 dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Đã sao chép đáp án!</span>
+    </div>
+
+    <!-- Khung hướng dẫn tối giản khi mới mở trang / ô tìm kiếm trống -->
+    <section id="idleGuideState" class="max-w-xl mx-auto mt-4 sm:mt-8 p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm text-center">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
+        Sẵn sàng tra cứu nhanh 35 câu hỏi
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
+        Danh sách câu hỏi được ẩn mặc định cho gọn. Hãy gõ <strong class="text-slate-700 dark:text-slate-200">4 số cuối của Mã ID</strong> (bỏ đầu <code class="font-mono text-indigo-600 dark:text-indigo-400 font-bold">45</code> chung) hoặc gõ từ khóa tiếng Việt vào ô phía trên.
+      </p>
+
+      <!-- Ví dụ tra cứu nhanh (bấm thử trực tiếp) -->
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+        <span class="text-slate-400 dark:text-slate-500 font-medium">Thử nhanh:</span>
+        <button type="button" data-quick-query="7214" class="quick-sample-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
+          #7214
+        </button>
+        <button type="button" data-quick-query="8629" class="quick-sample-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
+          #8629
+        </button>
+        <button type="button" data-quick-query="8518" class="quick-sample-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
+          #8518
+        </button>
+        <button type="button" data-quick-query="python" class="quick-sample-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
+          python
+        </button>
+      </div>
+    </section>
+
+    <!-- Danh sách kết quả (chỉ hiện khi có từ khóa tra cứu) -->
+    <div id="questionsContainer" class="hidden space-y-4"></div>
+
+    <!-- Trạng thái không tìm thấy -->
+    <div id="emptyState" class="hidden max-w-xl mx-auto mt-4 text-center py-12 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">Không tìm thấy câu hỏi phù hợp</h3>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+        Kiểm tra lại 4 số cuối Mã ID hoặc thử từ khóa ngắn hơn (nhấn <kbd class="px-1.5 py-0.5 text-xs font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">Esc</kbd> để xóa).
+      </p>
+      <button
+        id="resetEmptyBtn"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition"
+      >
+        Xóa ô tìm kiếm
+      </button>
+    </div>
+  </main>
+
+  <!-- Chân trang với chữ ký thương hiệu devbyThkc -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      <span>GMetrix Generative AI Foundations • Bộ dữ liệu chuẩn 35 câu</span>
+      <span class="font-medium">
+        Crafted by <strong class="font-mono font-bold text-indigo-600 dark:text-indigo-400">devbyThkc</strong>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ 35 CÂU HỎI (MÃ ID RÚT GỌN 4 CHỮ SỐ BỎ ĐẦU "45" CHUNG)
+    // =========================================================================
+    const QUESTIONS_DATA = [
+      {
+        id: "7214",
+        fullId: "457214",
+        num: 1,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Một công ty giải trí đang tìm cách sử dụng AI tạo sinh để phát triển các chiến dịch tiếp thị. Những yếu tố nào là những yếu tố cần cân nhắc khi lựa chọn công cụ AI cho các chiến dịch tiếp thị này? (Chọn hai)",
+        answers: ["Chi phí", "Dễ sử dụng"],
+        explanation: "[Đúng] Chi phí (ngân sách, phí bản quyền/token, ROI); [Đúng] Dễ sử dụng (giao diện thân thiện giúp đội ngũ tiếp thị triển khai nhanh); [Sai] Phân tích cạnh tranh (hoạt động nghiên cứu thị trường, không phải tiêu chí đánh giá công cụ AI); [Sai] Nhu cầu tiếp thị (bài toán kinh doanh xác định trước khi chọn công cụ)."
+      },
+      {
+        id: "8629",
+        fullId: "458629",
+        num: 2,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi câu lệnh AI tạo sinh sau đây, hãy chọn Yes nếu câu lệnh sử dụng kỹ thuật đảo ngược kết quả (reverse prompting) và No nếu không sử dụng kỹ thuật này.",
+        statements: [
+          { ans: "YES", text: "Tôi đang phỏng vấn ai đó cho vị trí thiết kế đồ họa. Tôi nên bắt đầu với ba câu hỏi phỏng vấn nào?" },
+          { ans: "YES", text: "Nếu tôi muốn cải thiện các cuộc họp nhóm của mình, bạn sẽ đưa ra những lời khuyên cụ thể nào?" },
+          { ans: "NO", text: "Hệ thống cơ sở dữ liệu nào sẽ tốt nhất để sử dụng cho dữ liệu yêu cầu một lượng lớn phân tích thống kê?" }
+        ],
+        explanation: "Reverse Prompting bắt đầu từ mục tiêu/tình huống cuối cùng và yêu cầu AI đi ngược lại để sinh câu hỏi đầu vào hoặc lời khuyên cụ thể. Câu 3 chỉ là câu hỏi tra cứu kỹ thuật trực tiếp nên là NO."
+      },
+      {
+        id: "7212",
+        fullId: "457212",
+        num: 3,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Danh mục nào sau đây khi được sử dụng để thu thập dữ liệu có thể tạo ra sự thiên lệch (hay thành kiến) trong đầu ra của AI tạo sinh? (Chọn hai)",
+        answers: ["Chủng tộc", "Giới tính"],
+        explanation: "[Đúng] Chủng tộc & Giới tính là hai thuộc tính nhân khẩu học nhạy cảm hàng đầu gây định kiến xã hội khi dữ liệu huấn luyện mất cân bằng; [Sai] Vị trí địa lý, Dữ liệu thống kê."
+      },
+      {
+        id: "7200",
+        fullId: "457200",
+        num: 4,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Với mỗi câu lệnh được sử dụng để cố gắng tạo nội dung bằng AI tạo sinh, hãy chỉ ra Yes nếu câu lệnh sẽ tạo ra nội dung, và No nếu nó không tạo ra nội dung.",
+        statements: [
+          { ans: "YES", text: "Soạn thảo một bản Chính sách cho phép sử dụng (AUP) cho một học khu." },
+          { ans: "YES", text: "Đưa ra một số lời khuyên về sơ yếu lý lịch và các thủ thuật khi tham gia phỏng vấn cho một vị trí trong học khu." },
+          { ans: "YES", text: "Viết một câu chuyện về việc khai trương một ngôi trường mới." },
+          { ans: "NO", text: "Cho tôi xem chính sách AUP chính xác từ một học khu." }
+        ],
+        explanation: "3 lệnh đầu yêu cầu AI soạn thảo/sáng tác nội dung mới (YES); lệnh 4 yêu cầu truy xuất nguyên văn tài liệu thực tế có sẵn (NO)."
+      },
+      {
+        id: "7177",
+        fullId: "457177",
+        num: 5,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi tuyên bố liên quan đến LLM (Mô hình ngôn ngữ lớn), hãy cho biết Yes nếu tuyên bố đó đúng và No nếu nó sai.",
+        statements: [
+          { ans: "YES", text: "LLM có thể tự động hóa các quy trình nội bộ lặp đi lặp lại." },
+          { ans: "YES", text: "LLM được đào tạo trên các bộ dữ liệu khổng lồ." },
+          { ans: "NO", text: "LLM hoàn toàn dựa trên thực tế." }
+        ],
+        explanation: "LLM tự động hóa tác vụ lặp lại tốt và học trên dữ liệu khổng lồ, nhưng hoạt động dựa trên xác suất nên có thể gặp ảo giác (hallucination), không hoàn toàn dựa trên thực tế."
+      },
+      {
+        id: "8633",
+        fullId: "458633",
+        num: 6,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những yếu tố nào trong Trí tuệ nhân tạo có thể khiến các mô hình AI khác nhau có mức độ thiên lệch (bias) khác nhau? (Chọn 2 yếu tố)",
+        answers: ["Tinh chỉnh (Fine-tuning)", "Kỹ thuật tiền xử lý dữ liệu (Preprocessing techniques)"],
+        explanation: "[Đúng] Tinh chỉnh (Fine-tuning/RLHF) và Kỹ thuật tiền xử lý dữ liệu (làm sạch, lọc, cân bằng mẫu) tạo ra sự khác biệt về độ thiên lệch giữa các mô hình; [Sai] Dữ liệu huấn luyện được chia sẻ (làm chúng giống nhau), Tokenization (bước tách từ thành mã)."
+      },
+      {
+        id: "7215",
+        fullId: "457215",
+        num: 7,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Câu lệnh nào sau đây là một ví dụ về kỹ thuật few-shot prompt cho nội dung tạo tờ rơi tiếp thị quảng cáo chăm sóc thú cưng?",
+        answers: ["Xây dựng tờ rơi tiếp thị cho doanh nghiệp chăm sóc thú cưng. Bao gồm các từ khóa \"groom to bloom\" và \"doggie waggie.\""],
+        explanation: "Có đầy đủ yêu cầu tạo tờ rơi kèm từ 2 ví dụ/từ khóa mẫu trở lên. Các lựa chọn khác là Zero-shot (không từ khóa), One-shot (1 từ khóa \"shine\"), hoặc thiếu mệnh lệnh tạo tờ rơi."
+      },
+      {
+        id: "8643",
+        fullId: "458643",
+        num: 8,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty công nghệ muốn xây dựng một mô hình AI bằng cách sử dụng dữ liệu từ trang web của nhà sản xuất. Một số dữ liệu đó có bản quyền. Cách thích hợp để kết hợp dữ liệu đó vào mô hình AI của họ là gì?",
+        answers: ["Công ty nên xin phép sử dụng dữ liệu."],
+        explanation: "Phải liên hệ xin cấp phép từ chủ sở hữu bản quyền trước khi dùng huấn luyện AI; tự ý sửa dữ liệu hay chỉ bảo mật nội bộ đều không hợp pháp hóa quyền sử dụng."
+      },
+      {
+        id: "8564",
+        fullId: "458564",
+        num: 9,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Câu lệnh AI tạo sinh nào là phù hợp nhất để biến một hình ảnh tĩnh thành video?",
+        answers: ["Tạo hoạt ảnh cho hình ảnh những ngọn núi từ trái sang phải."],
+        explanation: "Đúng tác vụ Image-to-Video: lấy đầu vào là 1 hình ảnh tĩnh và chỉ định chuyển động từ trái sang phải."
+      },
+      {
+        id: "7219",
+        fullId: "457219",
+        num: 10,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: true,
+        question: "Đối với mỗi nhận định liên quan đến Dữ liệu định danh cá nhân (PII) và quyền riêng tư dữ liệu trong AI tạo sinh, hãy chỉ ra Yes nếu nhận định đó là đúng và No nếu nhận định đó là sai.",
+        statements: [
+          { ans: "NO", text: "Che dấu dữ liệu tĩnh (Static data masks) thay đổi vĩnh viễn dữ liệu được sử dụng trong một mô hình AI." },
+          { ans: "YES", text: "Dữ liệu định danh cá nhân (PII) bị để lại trong AI tạo sinh có thể gây ra hành vi trộm cắp danh tính." },
+          { ans: "YES", text: "Mã hóa bằng token sử dụng tên giả để che giấu dữ liệu." }
+        ],
+        explanation: "Cập nhật chuẩn (No – Yes – Yes). Ghi chú: nếu lần trước bạn chưa bấm 3 YES thì chọn Yes – Yes – Yes."
+      },
+      {
+        id: "8567",
+        fullId: "458567",
+        num: 11,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi đặc điểm được liệt kê sau đây để xây dựng một câu lệnh AI tạo sinh nhằm tạo ra một hình đại diện đọc một kịch bản, hãy chỉ ra Yes nếu đặc điểm đó nên được liệt kê và No nếu không.",
+        statements: [
+          { ans: "YES", text: "Nhân vật nên được đồng bộ khẩu hình miệng với văn bản." },
+          { ans: "YES", text: "Nhân vật nên có cử chỉ theo kịch bản." },
+          { ans: "NO", text: "Nhân vật nên thể hiện cảm xúc đa dạng trong suốt video." }
+        ],
+        explanation: "Cần đồng bộ khẩu hình (lip-sync) và cử chỉ bám sát kịch bản; không nên yêu cầu cảm xúc đa dạng tùy tiện suốt video vì dễ lệch giọng điệu nội dung."
+      },
+      {
+        id: "7216",
+        fullId: "457216",
+        num: 12,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty cung cấp dịch vụ ăn uống đang soạn thảo một bản đề xuất kinh doanh và cần AI hỗ trợ viết một bản tóm tắt vận hành. Loại câu lệnh nào sẽ cho ra một dàn ý, xem lại dàn ý đó, và sau đó viết thành bản tóm tắt?",
+        answers: ["Chain-of-thought - Câu lệnh theo Tư duy chuỗi"],
+        explanation: "Câu lệnh dẫn dắt AI thực hiện chuỗi các bước tư duy tuần tự (lập dàn ý → xem lại → viết tóm tắt) thuộc mục 3.3 Define chain-of-thought prompting trên GMetrix."
+      },
+      {
+        id: "8653",
+        fullId: "458653",
+        num: 13,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những loại nội dung nào được tạo bằng AI tạo sinh có thể dẫn đến các hệ quả dân sự (bị kiện) hoặc hình sự (bị truy tố)? (Chọn hai)",
+        answers: ["Bắt nạt (Bullying)", "Rình rập/Theo dõi, quấy rối (Stalking)"],
+        explanation: "Bắt nạt qua mạng (Bullying) và Rình rập/quấy rối (Stalking) vi phạm pháp luật và dẫn đến kiện dân sự hoặc truy tố hình sự; Cảm xúc tiêu cực, Cô lập, Nói chuyện phiếm không phải hành vi bị truy tố."
+      },
+      {
+        id: "8518",
+        fullId: "458518",
+        num: 14,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Sử dụng phương pháp kéo và thả để ghép mỗi câu lệnh với sự biến đổi mà nó sẽ thực hiện đối với các nội dung được tạo ra bằng AI tạo sinh.",
+        pairs: [
+          { target: "Chỉnh sửa và hiệu đính tài liệu.", source: "Định dạng kết quả đầu ra theo Hướng dẫn Phong cách AP" },
+          { target: "Cung cấp hình ảnh trực quan hóa dữ liệu", source: "Hiển thị xu hướng dân số khu vực dưới dạng biểu đồ" },
+          { target: "Chuyển đổi nội dung thành một loại phương tiện truyền thông khác.", source: "Biến nội dung mô tả cảnh bãi biển thành một bức ảnh." }
+        ],
+        explanation: "Phong cách AP là chuẩn hiệu đính văn bản; biểu đồ là trực quan hóa dữ liệu; mô tả văn bản thành bức ảnh là chuyển đổi loại phương tiện truyền thông."
+      },
+      {
+        id: "8565",
+        fullId: "458565",
+        num: 15,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Sử dụng kéo và thả, khớp từng câu lệnh AI tạo sinh với vai trò của nó trong việc tạo hoặc chuyển đổi video.",
+        pairs: [
+          { target: "Nội suy giữa các hình ảnh.", source: "Tạo video chuyển đổi hình ảnh mặt trời mọc thành hình ảnh hoàng hôn." },
+          { target: "Tạo video từ lời nhắc.", source: "Tạo video cho thấy bãi biển và bầu trời đầy nắng với những đám mây nhẹ." },
+          { target: "Xóa đối tượng khỏi video.", source: "Xóa người lướt sóng khỏi video hiện có." }
+        ],
+        explanation: "Chuyển đổi mượt giữa 2 ảnh là nội suy khung hình; tạo video từ mô tả chữ là tạo video từ lời nhắc; xóa người lướt sóng là xóa đối tượng khỏi video."
+      },
+      {
+        id: "8594",
+        fullId: "458594",
+        num: 16,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi câu dưới đây liên quan đến các giả định khi lấy nội dung từ đầu vào cho AI tạo sinh, hãy cho biết Có nếu câu đó đúng và Không nếu câu đó sai.",
+        statements: [
+          { ans: "YES", text: "Thêm ngữ cảnh vào lời nhắc AI sẽ giúp tạo ra đầu ra tốt hơn." },
+          { ans: "NO", text: "Có thể chắc chắn rằng một công cụ AI sẽ biết bạn đang nói về điều gì." },
+          { ans: "NO", text: "Việc gán cho một câu lệnh AI một nhân cách không ảnh hưởng đến đầu ra." }
+        ],
+        explanation: "Thêm ngữ cảnh giúp kết quả tốt hơn (YES); AI không thể tự đọc suy nghĩ nếu thiếu ngữ cảnh (NO); gán nhân cách/vai trò ảnh hưởng rất lớn tới giọng điệu và chuyên môn đầu ra (NO)."
+      },
+      {
+        id: "8618",
+        fullId: "458618",
+        num: 17,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một đội ngũ nhân viên bán hàng muốn sử dụng AI tạo sinh để gửi email cập nhật các sản phẩm mới cho khách hàng của mình. Đội ngũ bán hàng có thể sử dụng những gì trong phạm vi của một công cụ AI để đảm bảo mỗi khách hàng sẽ nhận được một email được cá nhân hóa cho riêng mình nhưng có cùng chủ đề nội dung giống nhau?",
+        answers: ["Một biểu mẫu."],
+        explanation: "Sử dụng biểu mẫu (template) trong công cụ AI giúp cố định chủ đề và bố cục email nhưng vẫn cá nhân hóa nội dung cho từng khách hàng."
+      },
+      {
+        id: "8648",
+        fullId: "458648",
+        num: 18,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "AI tạo sinh giúp con người giao tiếp hiệu quả hơn giữa các ngôn ngữ khác nhau bằng cách nào? (Chọn hai)",
+        answers: ["Dịch ngôn ngữ theo thời gian thực", "Cung cấp các bài học để học ngôn ngữ"],
+        explanation: "Dịch thời gian thực xóa rào cản giao tiếp tức thì và cung cấp bài học ngôn ngữ giúp người dùng học ngoại ngữ hiệu quả."
+      },
+      {
+        id: "8649",
+        fullId: "458649",
+        num: 19,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty nghiên cứu khoa học muốn đảm bảo rằng dữ liệu của mình không bị rò rỉ ra các mô hình AI công khai. Vậy công ty nên làm gì?",
+        answers: ["Thiết lập quy định nội bộ cấm chia sẻ dữ liệu với các mô hình AI công khai."],
+        explanation: "Quy định nội bộ cấm đưa dữ liệu nghiên cứu độc quyền lên AI công khai là biện pháp ngăn rò rỉ trực tiếp và thực tế nhất (ẩn danh không bảo vệ được công thức/số liệu nghiên cứu)."
+      },
+      {
+        id: "8631",
+        fullId: "458631",
+        num: 20,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Với mỗi phương pháp được sử dụng để kiểm tra độ chính xác của kết quả do Trí tuệ nhân tạo sinh ra, hãy chọn \"Có\" (Yes) nếu phương pháp đó có thể dùng để xác minh dữ liệu số, và chọn \"Không\" (No) nếu không thể dùng.",
+        statements: [
+          { ans: "YES", text: "Sử dụng công cụ phân tích thống kê để xác minh dữ liệu." },
+          { ans: "YES", text: "Đối chiếu chéo dữ liệu." },
+          { ans: "NO", text: "Yêu cầu công cụ AI tự kiểm tra độ chính xác của các con số." }
+        ],
+        explanation: "Dùng công cụ thống kê và đối chiếu chéo với nguồn uy tín là cách xác minh chuẩn; không thể để AI tự kiểm tra chính nó vì dễ lặp lại lỗi sai hoặc ảo giác."
+      },
+      {
+        id: "7185",
+        fullId: "457185",
+        num: 21,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Sử dụng kéo và thả, khớp từng lời nhắc ban đầu với loại mà nó đại diện.",
+        pairs: [
+          { target: "Viết mã sẽ tạo ra một số ngẫu nhiên.", source: "Zero-shot" },
+          { target: "Viết mã sẽ tạo ra một số ngẫu nhiên từ 1 đến 10.", source: "One-shot" },
+          { target: "Viết mã sẽ tạo ra một số ngẫu nhiên giữa hai số ngẫu nhiên được tạo trước đó.", source: "Few-shot" }
+        ],
+        explanation: "Zero-shot không có ví dụ/ràng buộc; One-shot có 1 phạm vi mẫu (từ 1 đến 10); Few-shot dựa trên nhiều kết quả mẫu trước đó (2 số ngẫu nhiên đã tạo)."
+      },
+      {
+        id: "7188",
+        fullId: "457188",
+        num: 22,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những tình huống nào là ví dụ về mô hình AI tạo sinh thực hiện các nhiệm vụ cho con người trong các ứng dụng độc lập? (Chọn hai)",
+        answers: ["Gửi lời nhắc cho ai đó dựa trên lịch cá nhân trong Outlook.", "Nhận được câu trả lời cho câu hỏi nghiên cứu bằng cách sử dụng Siri."],
+        explanation: "Outlook và Siri là các ứng dụng độc lập thực hiện tác vụ hỗ trợ giao tiếp/tra cứu bằng AI tạo sinh; dự báo nhân sự và kê đơn thuốc thuộc hệ thống phân tích/chẩn đoán chuyên biệt."
+      },
+      {
+        id: "8632",
+        fullId: "458632",
+        num: 23,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi tuyên bố liên quan đến AI và tác động của AI tạo sinh đối với thị trường việc làm, hãy cho biết Yes nếu tuyên bố đó đúng và No nếu sai.",
+        statements: [
+          { ans: "YES", text: "Có nỗi sợ rằng AI sẽ tiếp quản việc làm và nhân loại." },
+          { ans: "YES", text: "AI có thể đóng vai trò như một công cụ tạo việc làm." },
+          { ans: "NO", text: "Mọi công việc cuối cùng sẽ được điều hành bởi AI." }
+        ],
+        explanation: "Nỗi sợ mất việc là có thật (YES), AI cũng tạo ra nhiều nghề nghiệp mới (YES), nhưng không thể thay thế toàn bộ mọi công việc của con người (NO)."
+      },
+      {
+        id: "8517",
+        fullId: "458517",
+        num: 24,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Bạn có một kết quả đầu ra của AI tạo sinh về số lượng cây ở mỗi lục địa được trả về ở dạng đoạn văn. Câu lệnh nào sẽ tóm tắt dữ liệu để làm cho nó dễ đọc hơn? (Chọn hai)",
+        answers: ["Hiển thị số lượng cây trên mỗi lục địa ở định dạng biểu đồ.", "Hiển thị số lượng cây trên mỗi lục địa ở định dạng bảng."],
+        explanation: "Với dữ liệu định lượng (số lượng cây theo từng lục địa), 2 định dạng tóm tắt và trình bày dễ đọc nhất trên GMetrix là Biểu đồ và Bảng."
+      },
+      {
+        id: "7179",
+        fullId: "457179",
+        num: 25,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: true,
+        question: "Đối với mỗi tuyên bố sau đây về cách các mô hình hình ảnh được đào tạo trong AI tạo sinh, hãy cho biết Yes nếu câu lệnh đó đúng và No nếu nó sai.",
+        statements: [
+          { ans: "YES", text: "Các mô hình hình ảnh được đào tạo trên các cặp văn bản-hình ảnh có thể được gắn thẻ thủ công." },
+          { ans: "NO", text: "Các mô hình hình ảnh được đào tạo trên các cặp văn bản-hình ảnh có thể được gắn thẻ tự động bằng cách sử dụng máy học." },
+          { ans: "NO", text: "Các mô hình hình ảnh được đào tạo chỉ bằng cách sử dụng bộ dữ liệu lớn của các hình ảnh khác để tìm hiểu các quy tắc." }
+        ],
+        explanation: "Cập nhật chuẩn (Yes – No – No). Ghi chú: phương án dự phòng duy nhất nếu lệch là No – Yes – No."
+      },
+      {
+        id: "8646",
+        fullId: "458646",
+        num: 26,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Một số hệ quả pháp lý khi sử dụng nội dung được tạo ra bởi AI tạo sinh một cách không phù hợp là gì? (Chọn hai)",
+        answers: ["Vi phạm bản quyền.", "Khiếu nại về tội xúc phạm danh dự."],
+        explanation: "Dùng nội dung AI sao chép tác phẩm gốc gây Vi phạm bản quyền; phát tán thông tin sai lệch bôi nhọ người khác dẫn tới Khiếu nại xúc phạm danh dự (defamation)."
+      },
+      {
+        id: "7213",
+        fullId: "457213",
+        num: 27,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Dùng kỹ thuật kéo thả và ghép nối, hãy ghép mỗi vấn đề đầu ra của AI tạo sinh với một đặc điểm của vấn đề đó.",
+        pairs: [
+          { target: "Đầu ra có lợi cho những người có địa vị kinh tế xã hội nhất định.", source: "Thiên lệch (Bias)" },
+          { target: "Đầu ra trình bày thông tin sai lệch là thực tế.", source: "Thông tin sai lệch (Misinformation)" },
+          { target: "Đầu ra không dựa trên dữ liệu đào tạo hoặc kiến thức tương tự.", source: "Ảo giác (Hallucination)" }
+        ],
+        explanation: "Ưu ái nhóm kinh tế xã hội là Thiên lệch; trình bày thông tin sai như thật là Thông tin sai lệch; bịa đặt không có trong dữ liệu đào tạo là Ảo giác."
+      },
+      {
+        id: "7025",
+        fullId: "457025",
+        num: 28,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty tiếp thị chưa quen với AI và đang tìm hiểu về các loại AI khác nhau. Đầu ra nào là kết quả của AI tạo sinh?",
+        answers: ["Một ngôi nhà được thêm vào một bức ảnh sau khi được mô tả."],
+        explanation: "Vẽ thêm ngôi nhà vào ảnh từ mô tả là tạo sinh nội dung hình ảnh mới; dự báo nhân sự, phát hiện bất thường và phân loại cảm xúc thuộc AI phân tích/dự đoán."
+      },
+      {
+        id: "8562",
+        fullId: "458562",
+        num: 29,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Một nhà xuất bản tạp chí ngoài trời đang tìm cách sử dụng AI tạo sinh để giúp tạo ra hình ảnh nền cho nội dung. Sử dụng phương pháp kéo và thả, hãy ghép mỗi câu lệnh với mục đích của nó.",
+        pairs: [
+          { target: "Tạo ra một hình ảnh cho một mục đích cụ thể.", source: "Hiện một bức ảnh về hai căn nhà gỗ trên núi." },
+          { target: "Một ý tưởng nghệ thuật.", source: "Yêu cầu một bức tranh màu nước về một người phụ nữ và con chó của cô ấy." },
+          { target: "Chuyển đổi một hình ảnh.", source: "Hãy thể hiện bức ảnh này như thể đó là vào buổi chiều muộn." }
+        ],
+        explanation: "Hai căn nhà gỗ trên núi dùng làm ảnh nền cho tạp chí ngoài trời (mục đích cụ thể); tranh màu nước là ý tưởng nghệ thuật; biến đổi ảnh sang buổi chiều muộn là chuyển đổi hình ảnh."
+      },
+      {
+        id: "8354",
+        fullId: "458354",
+        num: 30,
+        category: "hotspot",
+        typeLabel: "Hot Spot (Chọn vùng ảnh)",
+        noteV3: false,
+        question: "Phần nào của hình ảnh do AI tạo ra dưới đây cho thấy sự không nhất quán trong kết quả đầu ra của AI tạo sinh?",
+        hotspotText: "Bấm chọn trực tiếp vào khu vực hai chiếc đồng hồ treo tường.",
+        explanation: "Hai đồng hồ treo cạnh nhau trong cùng một phòng văn phòng nhưng chỉ hai giờ khác hẳn nhau, kích thước lệch và chữ số mặt đồng hồ bị mờ/méo."
+      },
+      {
+        id: "7201",
+        fullId: "457201",
+        num: 31,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một lập trình viên đã có kinh nghiệm đang học Python và muốn biết cách sử dụng nó để tạo ra một số ngẫu nhiên. Câu lệnh nào sẽ hiển thị mã mà họ muốn xem?",
+        answers: ["Viết mã Python tạo ra một số ngẫu nhiên."],
+        explanation: "Khớp chính xác yêu cầu đề bài (ra lệnh viết mã, chỉ định ngôn ngữ Python, tạo số ngẫu nhiên chung mà không tự ý thêm ràng buộc thừa \"từ 1 đến 10\")."
+      },
+      {
+        id: "7218",
+        fullId: "457218",
+        num: 32,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Một công ty kinh doanh đồ trượt tuyết đang tìm hiểu cách sử dụng AI tạo sinh muốn biết các yêu cầu cụ thể để tạo ra đầu ra từ AI. Đối với mỗi tiêu chí liên quan đến khả năng tạo ra kết quả đầu ra một cách nhanh chóng, hãy chỉ ra Yes nếu tiêu chí đó đúng và No nếu tiêu chí đó sai.",
+        statements: [
+          { ans: "YES", text: "Internet tốc độ cao" },
+          { ans: "YES", text: "GPU cao cấp" },
+          { ans: "NO", text: "Một lượng nhỏ dữ liệu" }
+        ],
+        explanation: "Internet tốc độ cao và GPU cao cấp giúp AI xử lý và trả kết quả nhanh; AI tạo sinh cần lượng dữ liệu lớn chứ không phải một lượng nhỏ dữ liệu."
+      },
+      {
+        id: "7183",
+        fullId: "457183",
+        num: 33,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một chuyên gia tiếp thị đang tham dự một hội nghị quốc tế và muốn gọi một ly latte nhưng không nói được ngôn ngữ bản địa ở đó. Người đó gõ \"Một Mocha Latte, làm ơn.\" và cho nhân viên pha chế xem kết quả \"Einen Mokka Latte, bitte.\" Loại AI nào đang được sử dụng?",
+        answers: ["Chuyển văn bản thành văn bản."],
+        explanation: "Đầu vào là gõ chữ (văn bản) và đầu ra là dòng chữ tiếng Đức hiển thị trên màn hình (văn bản) nên là Text-to-Text."
+      },
+      {
+        id: "8657",
+        fullId: "458657",
+        num: 34,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những đặc điểm nào của dữ liệu có thể khiến mô hình AI tạo sinh bị thiên lệch (bias)? (Chọn 2)",
+        answers: ["Quốc tịch", "Độ tuổi"],
+        explanation: "Quốc tịch và Độ tuổi là hai thuộc tính nhân khẩu học nhạy cảm dễ gây thiên lệch văn hóa, vùng miền hoặc thế hệ trong mô hình AI."
+      },
+      {
+        id: "8628",
+        fullId: "458628",
+        num: 35,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Một trợ lý nghiên cứu đang thực hiện một số nghiên cứu lịch sử bằng cách sử dụng Trí tuệ nhân tạo tạo sinh (Generative AI). Trợ lý này có thể làm gì để kiểm chứng thông tin được trình bày trong kết quả đầu ra của AI? (Chọn 2 cách)",
+        answers: ["Hỏi ý kiến của chuyên gia về chủ đề đó.", "Đối chiếu chéo kết quả đầu ra."],
+        explanation: "Tham vấn nhà sử học/chuyên gia và đối chiếu chéo với tài liệu gốc uy tín là hai cách xác thực chuẩn; chạy lại prompt hoặc tin tưởng tuyệt đối AI đều sai."
+      }
+    ];
+
+    // =========================================================================
+    // 2. HÀM CHUẨN HÓA TIẾNG VIỆT KHÔNG DẤU & LẬP CHỈ MỤC TÌM KIẾM SIÊU TỐC
+    // =========================================================================
+    function removeVietnameseTones(str) {
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+    }
+
+    // Tiền xử lý chuỗi tìm kiếm (hỗ trợ cả 4 số rút gọn lẫn 6 số đầy đủ 45xxxx)
+    const INDEXED_QUESTIONS = QUESTIONS_DATA.map((q) => {
+      let answerParts = [];
+      if (q.answers) answerParts.push(...q.answers);
+      if (q.statements) answerParts.push(...q.statements.map((s) => `${s.ans} ${s.text}`));
+      if (q.pairs) answerParts.push(...q.pairs.map((p) => `${p.target} ${p.source}`));
+      if (q.hotspotText) answerParts.push(q.hotspotText);
+
+      const rawCombined = `${q.id} ${q.fullId} cau ${q.num} ${q.typeLabel} ${q.question} ${answerParts.join(" ")} ${q.explanation}`;
+      return {
+        ...q,
+        searchNorm: removeVietnameseTones(rawCombined),
+        searchRaw: rawCombined.toLowerCase(),
+      };
+    });
+
+    // =========================================================================
+    // 3. QUẢN LÝ TRẠNG THÁI & GIAO DIỆN (ẨN DANH SÁCH KHI CHƯA NHẬP)
+    // =========================================================================
+    let allExplanationsOpen = false;
+    const expandedIds = new Set();
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const resetEmptyBtn = document.getElementById("resetEmptyBtn");
+    const statusBar = document.getElementById("statusBar");
+    const idleGuideState = document.getElementById("idleGuideState");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
+    const toggleAllExplainBtn = document.getElementById("toggleAllExplainBtn");
+    const toggleAllText = document.getElementById("toggleAllText");
+
+    // Escape HTML an toàn
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Tạo nội dung plain-text để Copy nhanh
+    function getCopyableText(q) {
+      let header = `[#${q.id} (${q.fullId}) | Câu ${q.num}] `;
+      if (q.category === "choice") {
+        return header + q.answers.map((a) => `✓ ${a}`).join(" | ");
+      }
+      if (q.category === "yesno") {
+        return header + q.statements.map((s) => `[${s.ans}] ${s.text}`).join(" ; ");
+      }
+      if (q.category === "dragdrop") {
+        return header + q.pairs.map((p) => `${p.target} ◄— ${p.source}`).join(" | ");
+      }
+      if (q.category === "hotspot") {
+        return header + q.hotspotText;
+      }
+      return header;
+    }
+
+    // Hiển thị thông báo Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastNotification");
+      const toastMsg = document.getElementById("toastMessage");
+      toastMsg.textContent = msg;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 1800);
+    }
+
+    // Sao chép vào clipboard (tương thích mọi trình duyệt/iFrame)
+    function copyTextToClipboard(text, idLabel) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Đã sao chép đáp án #${idLabel}!`);
+      } catch (err) {
+        showToast("Không thể sao chép tự động.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Render phần khối đáp án trực quan theo từng dạng bài
+    function renderAnswerBlock(q) {
+      if (q.category === "choice") {
+        return `
+          <div class="space-y-2">
+            ${q.answers
+              .map(
+                (ans) => `
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70">
+                <span class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">✓</span>
+                <span class="text-sm sm:text-base font-bold text-emerald-950 dark:text-emerald-200 leading-snug">${escapeHtml(ans)}</span>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (q.category === "yesno") {
+        return `
+          <div class="space-y-2">
+            ${q.statements
+              .map((st) => {
+                const isYes = st.ans === "YES";
+                return `
+                <div class="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border ${
+                  isYes
+                    ? "bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60"
+                    : "bg-rose-50/80 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60"
+                }">
+                  <span class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs sm:text-sm tracking-wide shadow-sm ${
+                    isYes ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+                  }">
+                    [${st.ans}]
+                  </span>
+                  <span class="text-sm sm:text-base font-semibold leading-snug ${
+                    isYes ? "text-emerald-950 dark:text-emerald-200" : "text-rose-950 dark:text-rose-200"
+                  }">
+                    ${escapeHtml(st.text)}
+                  </span>
+                </div>
+              `;
+              })
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (q.category === "dragdrop") {
+        return `
+          <div class="space-y-2">
+            ${q.pairs
+              .map(
+                (pair) => `
+              <div class="p-3 rounded-xl bg-sky-50/85 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/60 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                <div class="flex-1 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                  <span class="inline-block text-[11px] uppercase tracking-wider font-bold text-sky-700 dark:text-sky-400 mr-1.5">[Ô đích]</span>
+                  ${escapeHtml(pair.target)}
+                </div>
+                <div class="flex-shrink-0 font-mono font-extrabold text-sky-600 dark:text-sky-400 text-sm sm:text-base px-1">
+                  ◄—
+                </div>
+                <div class="flex-1 text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-300 bg-white/80 dark:bg-slate-900/70 px-3 py-1.5 rounded-lg border border-sky-200/80 dark:border-sky-800">
+                  <span class="inline-block text-[11px] uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400 mr-1">[Thẻ kéo]</span>
+                  ${escapeHtml(pair.source)}
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (q.category === "hotspot") {
+        return `
+          <div class="flex items-start gap-2.5 p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/70">
+            <span class="mt-0.5 flex-shrink-0 px-2 py-0.5 rounded-lg bg-purple-600 text-white font-bold text-xs shadow-sm">VÙNG CHỌN</span>
+            <span class="text-sm sm:text-base font-bold text-purple-950 dark:text-purple-200 leading-snug">${escapeHtml(q.hotspotText)}</span>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    // Render danh sách kết quả (CHỈ hiển thị khi có từ khóa tra cứu)
+    function renderQuestions() {
+      const rawQuery = searchInput.value.trim();
+
+      // 1. Khi ô tìm kiếm trống -> ẩn danh sách kết quả, hiện khung hướng dẫn tối giản
+      if (!rawQuery) {
+        questionsContainer.innerHTML = "";
+        questionsContainer.classList.add("hidden");
+        emptyState.classList.add("hidden");
+        statusBar.classList.add("hidden");
+        statusBar.classList.remove("flex");
+        toggleAllExplainBtn.classList.add("hidden");
+        toggleAllExplainBtn.classList.remove("flex");
+        idleGuideState.classList.remove("hidden");
+        return;
+      }
+
+      idleGuideState.classList.add("hidden");
+      statusBar.classList.remove("hidden");
+      statusBar.classList.add("flex");
+
+      // Chuẩn hóa chuỗi số nếu người dùng gõ cả tiền tố "45" (ví dụ 457214 -> ưu tiên khớp 7214)
+      const digitsOnly = rawQuery.replace(/^#/, "");
+      const stripped45 = /^45\d{1,4}$/.test(digitsOnly) ? digitsOnly.slice(2) : digitsOnly;
+
+      const normQuery = removeVietnameseTones(rawQuery);
+      const tokens = normQuery ? normQuery.split(/\s+/) : [];
+
+      const filtered = INDEXED_QUESTIONS.filter((q) => {
+        if (/^\d+$/.test(digitsOnly)) {
+          return q.id.includes(stripped45) || q.fullId.includes(digitsOnly);
+        }
+        return tokens.every((tk) => q.searchNorm.includes(tk) || q.searchRaw.includes(tk));
+      });
+
+      // Sắp xếp ưu tiên khớp chính xác 4 số cuối Mã ID lên đầu
+      if (/^\d+$/.test(digitsOnly)) {
+        filtered.sort((a, b) => {
+          const aScore = a.id === stripped45 ? 0 : a.id.startsWith(stripped45) ? 1 : a.id.endsWith(stripped45) ? 2 : 3;
+          const bScore = b.id === stripped45 ? 0 : b.id.startsWith(stripped45) ? 1 : b.id.endsWith(stripped45) ? 2 : 3;
+          if (aScore !== bScore) return aScore - bScore;
+          return a.num - b.num;
+        });
+      }
+
+      resultCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        questionsContainer.innerHTML = "";
+        questionsContainer.classList.add("hidden");
+        toggleAllExplainBtn.classList.add("hidden");
+        toggleAllExplainBtn.classList.remove("flex");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      questionsContainer.classList.remove("hidden");
+      toggleAllExplainBtn.classList.remove("hidden");
+      toggleAllExplainBtn.classList.add("flex");
+
+      questionsContainer.innerHTML = filtered
+        .map((q) => {
+          const isExpanded = allExplanationsOpen || expandedIds.has(q.id);
+          const cardBorder = q.noteV3
+            ? "border-amber-300 dark:border-amber-700/80 ring-1 ring-amber-400/30"
+            : "border-slate-200 dark:border-slate-800";
+
+          return `
+            <article class="bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition-shadow p-4 sm:p-5">
+              <!-- Hàng trên cùng: Badge Mã ID rút gọn 4 số (#7214), Số câu gốc, Dạng câu hỏi & Nút Copy -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-3 py-1 rounded-xl font-mono text-base sm:text-lg font-extrabold bg-indigo-600 text-white tracking-wider shadow-sm" title="Mã đầy đủ: ${q.fullId}">
+                    #${q.id}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    Câu ${q.num}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                    ${q.typeLabel}
+                  </span>
+                  ${
+                    q.noteV3
+                      ? `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                          ★ Có ghi chú dự phòng
+                        </span>`
+                      : ""
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  data-copy-id="${q.id}"
+                  class="copy-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5"
+                  title="Sao chép đáp án câu này"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy đáp án</span>
+                </button>
+              </div>
+
+              <!-- Đề bài -->
+              <p class="text-sm sm:text-[15px] font-medium text-slate-700 dark:text-slate-300 leading-relaxed mb-3.5">
+                ${escapeHtml(q.question)}
+              </p>
+
+              <!-- Khối đáp án chuẩn xác (liếc mắt thấy ngay) -->
+              <div class="mb-3">
+                ${renderAnswerBlock(q)}
+              </div>
+
+              <!-- Thanh mở rộng Giải thích chi tiết -->
+              <div class="pt-1">
+                <button
+                  type="button"
+                  data-explain-id="${q.id}"
+                  class="explain-toggle-btn inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 py-1 transition"
+                >
+                  <svg class="w-4 h-4 transform transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                  <span>${isExpanded ? "Ẩn giải thích chi tiết" : "Xem giải thích chi tiết"}</span>
+                </button>
+
+                <div class="${isExpanded ? "block" : "hidden"} mt-2 p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <span class="font-bold text-slate-900 dark:text-white mr-1">Giải thích:</span>
+                  ${escapeHtml(q.explanation)}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      // Gắn sự kiện Copy cho từng nút
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-copy-id");
+          const item = QUESTIONS_DATA.find((x) => x.id === targetId);
+          if (item) {
+            copyTextToClipboard(getCopyableText(item), item.id);
+          }
+        });
+      });
+
+      // Gắn sự kiện Mở/Đóng giải thích cho từng thẻ
+      document.querySelectorAll(".explain-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-explain-id");
+          if (allExplanationsOpen) {
+            allExplanationsOpen = false;
+            toggleAllText.textContent = "Mở giải thích";
+            QUESTIONS_DATA.forEach((x) => {
+              if (x.id !== targetId) expandedIds.add(x.id);
+            });
+          } else if (expandedIds.has(targetId)) {
+            expandedIds.delete(targetId);
+          } else {
+            expandedIds.add(targetId);
+          }
+          renderQuestions();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 4. SỰ KIỆN TÌM KIẾM, PHÍM TẮT ESC & CHẾ ĐỘ SÁNG/TỐI
+    // =========================================================================
+    function clearAndFocusSearch() {
+      searchInput.value = "";
+      renderQuestions();
+      searchInput.focus();
+    }
+
+    searchInput.addEventListener("input", renderQuestions);
+    clearSearchBtn.addEventListener("click", clearAndFocusSearch);
+    resetEmptyBtn.addEventListener("click", clearAndFocusSearch);
+
+    // Các nút thử nhanh trên khung hướng dẫn ban đầu
+    document.querySelectorAll(".quick-sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        searchInput.value = btn.getAttribute("data-quick-query");
+        renderQuestions();
+        searchInput.focus();
+      });
+    });
+
+    // Nhấn phím Esc bất kỳ lúc nào -> xóa trắng ô tìm kiếm và quay về màn hình gọn
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        clearAndFocusSearch();
+      }
+    });
+
+    // Mở / Đóng toàn bộ phần giải thích của các kết quả đang hiện
+    toggleAllExplainBtn.addEventListener("click", () => {
+      allExplanationsOpen = !allExplanationsOpen;
+      if (allExplanationsOpen) {
+        toggleAllText.textContent = "Đóng giải thích";
+      } else {
+        expandedIds.clear();
+        toggleAllText.textContent = "Mở giải thích";
+      }
+      renderQuestions();
+    });
+
+    // Quản lý Dark Mode / Light Mode
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const sunIcon = document.getElementById("sunIcon");
+    const moonIcon = document.getElementById("moonIcon");
+    const htmlEl = document.documentElement;
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add("dark");
+        htmlEl.classList.remove("light");
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+      } else {
+        htmlEl.classList.remove("dark");
+        htmlEl.classList.add("light");
+        sunIcon.classList.add("hidden");
+        moonIcon.classList.remove("hidden");
+      }
+    }
+
+    // Khởi tạo giao diện theo tùy chọn lưu trước hoặc hệ thống
+    const savedTheme = localStorage.getItem("gmetrix_genai_theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      applyTheme(true);
+    } else {
+      applyTheme(false);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextDark = !htmlEl.classList.contains("dark");
+      applyTheme(nextDark);
+      localStorage.setItem("gmetrix_genai_theme", nextDark ? "dark" : "light");
+    });
+
+    // Khởi chạy ban đầu (giữ danh sách ẩn, chỉ hiện khung tìm kiếm & hướng dẫn)
+    window.addEventListener("DOMContentLoaded", () => {
+      renderQuestions();
+      searchInput.focus();
+    });
+  </script>
+</body>
+</html>
