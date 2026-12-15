@@ -24,10 +24,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Tùy chỉnh thanh cuộn mượt mà */
+    /* Thanh cuộn mượt mà */
     ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -46,76 +46,126 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Highlight từ khóa tìm kiếm */
+    mark.hl {
+      background-color: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .dark mark.hl {
+      background-color: rgba(250, 204, 21, 0.32);
+      color: #fef08a;
+    }
+    /* Hiệu ứng xuất hiện nhẹ cho thẻ kết quả */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card-enter {
+      animation: fadeSlideUp 0.16s ease-out both;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
 
   <!-- Thanh Header & Khu vực tìm kiếm dính trên đầu -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 sm:py-4">
-      <!-- Dòng tiêu đề & Badge thương hiệu devbyThkc + Nút Dark Mode -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 pt-2.5 pb-2.5 sm:pt-3 sm:pb-3">
+      <!-- Dòng 1: Thương hiệu + Các nút chế độ xem -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            id="brandHomeBtn"
+            type="button"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm sm:text-base shadow-sm flex-shrink-0 hover:opacity-90 transition"
+            title="Về màn hình chính (Esc)"
+          >
             AI
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
-                Tra Cứu Nhanh GMetrix
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                Tra Cứu GMetrix
               </h1>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800 shadow-sm">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800 flex-shrink-0">
                 devbyThkc
               </span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Generative AI Foundations • Gõ 4 số cuối Mã ID hoặc từ khóa để tra
+            <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+              Generative AI Foundations • 35 câu chuẩn • Gõ trực tiếp mọi lúc để tra
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <!-- Nút Mở/Đóng tất cả giải thích (chỉ hiện khi có kết quả tìm kiếm) -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <!-- Nút Chế độ Gọn (Ưu tiên đáp án) -->
+          <button
+            id="compactModeBtn"
+            type="button"
+            class="px-2.5 py-1.5 sm:py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5"
+            title="Chế độ gọn: đưa đáp án lên đầu, thu gọn đề bài để liếc cực nhanh"
+          >
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span id="compactModeText">Chế độ gọn</span>
+          </button>
+
+          <!-- Nút Mở/Đóng tất cả giải thích -->
           <button
             id="toggleAllExplainBtn"
             type="button"
-            class="hidden px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition items-center gap-1.5"
+            class="hidden px-2.5 py-1.5 sm:py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition items-center gap-1.5"
             title="Mở hoặc đóng toàn bộ phần giải thích chi tiết"
           >
-            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span id="toggleAllText">Mở giải thích</span>
+            <span id="toggleAllText" class="hidden sm:inline">Giải thích</span>
           </button>
 
           <!-- Nút chuyển Dark/Light Mode -->
           <button
             id="themeToggleBtn"
             type="button"
-            class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
             aria-label="Chuyển chế độ Sáng / Tối"
             title="Chuyển chế độ Sáng / Tối"
           >
-            <svg id="sunIcon" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <svg id="moonIcon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Ô tìm kiếm siêu tốc có tiền tố "45 —" + Nút Xóa (× / Esc) -->
+      <!-- Dòng 2: Ô tìm kiếm siêu tốc có tiền tố "45 —" + Dán nhanh + Nút Xóa -->
       <div class="relative flex items-center gap-2">
-        <div class="relative flex-1 flex items-center rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-indigo-500/40 focus-within:border-indigo-600 dark:focus-within:border-indigo-400 focus-within:bg-white dark:focus-within:bg-slate-900 transition shadow-inner overflow-hidden">
+        <div
+          id="searchBoxWrapper"
+          class="relative flex-1 flex items-center rounded-2xl bg-slate-100 dark:bg-slate-800/90 border-2 border-indigo-500/40 focus-within:border-indigo-600 dark:focus-within:border-indigo-400 focus-within:bg-white dark:focus-within:bg-slate-900 transition shadow-inner overflow-hidden"
+        >
           <!-- Nhãn tiền tố cố định 45 — -->
-          <div class="pl-3.5 pr-2.5 py-3 flex items-center gap-1.5 select-none border-r border-slate-200/90 dark:border-slate-700/90 bg-slate-200/50 dark:bg-slate-800/90">
+          <div
+            id="prefixBadge"
+            class="pl-3 pr-2.5 py-2.5 sm:py-3 flex items-center gap-1.5 select-none border-r border-slate-200/90 dark:border-slate-700/90 bg-slate-200/60 dark:bg-slate-800 transition-colors"
+          >
             <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <span class="font-mono font-extrabold text-sm sm:text-base text-indigo-700 dark:text-indigo-300 tracking-wider">
-              45 —
+              45—
             </span>
           </div>
 
@@ -125,102 +175,196 @@
             autofocus
             autocomplete="off"
             spellcheck="false"
-            placeholder="Nhập 4 số cuối ID (vd: 7214) hoặc từ khóa..."
-            class="w-full px-3 py-3 text-base sm:text-lg font-medium bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none"
+            placeholder="4 số ID (7214), số câu (c5) hoặc từ khóa..."
+            class="w-full px-3 py-2.5 sm:py-3 text-base sm:text-lg font-semibold bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none"
           />
+
+          <!-- Nút Dán nhanh từ Clipboard (hiện khi ô trống) -->
+          <button
+            id="pasteSearchBtn"
+            type="button"
+            class="mr-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 bg-white/80 hover:bg-indigo-50 dark:bg-slate-700/70 dark:hover:bg-indigo-950/70 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-slate-600/70 transition flex items-center gap-1 flex-shrink-0"
+            title="Dán nhanh từ khóa hoặc mã ID từ Clipboard"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="hidden sm:inline">Dán</span>
+          </button>
         </div>
 
         <button
           id="clearSearchBtn"
           type="button"
-          class="px-3.5 sm:px-4 py-3 rounded-2xl font-semibold text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 dark:text-rose-300 dark:border-rose-800/70 transition whitespace-nowrap flex items-center gap-1.5 shadow-sm"
+          class="px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl font-semibold text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 dark:text-rose-300 dark:border-rose-800/70 transition whitespace-nowrap flex items-center gap-1.5 shadow-sm"
           title="Nhấn phím Esc bất kỳ lúc nào để xóa nhanh"
         >
           <span class="text-base leading-none font-bold">×</span>
-          <span>Xóa</span>
-          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-slate-800 rounded border border-rose-200 dark:border-rose-700">Esc</kbd>
+          <span class="hidden sm:inline">Xóa</span>
+          <kbd class="hidden md:inline-block px-1.5 py-0.5 text-[11px] font-mono bg-white dark:bg-slate-800 rounded border border-rose-200 dark:border-rose-700">Esc</kbd>
         </button>
       </div>
 
-      <!-- Thanh trạng thái số lượng kết quả khớp (chỉ hiện khi đang tra cứu) -->
-      <div id="statusBar" class="hidden items-center justify-between gap-2 mt-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-        <span>Tìm thấy <strong id="resultCount" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">0</strong> kết quả khớp</span>
-        <span>Nhấn <kbd class="px-1.5 py-0.5 font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">Esc</kbd> để xóa &amp; tra mã mới</span>
+      <!-- Dòng 3: Thanh lọc dạng câu hỏi nhanh + Trạng thái -->
+      <div class="mt-2.5 flex items-center justify-between gap-2">
+        <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Tất cả <span class="opacity-70 ml-0.5">(35)</span>
+          </button>
+          <button type="button" data-filter="choice" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Chọn đáp án
+          </button>
+          <button type="button" data-filter="yesno" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Đúng / Sai
+          </button>
+          <button type="button" data-filter="dragdrop" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Kéo – Thả
+          </button>
+          <button type="button" data-filter="hotspot" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Hot Spot
+          </button>
+          <button type="button" data-filter="noteV3" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            ★ Dự phòng
+          </button>
+          <button type="button" data-filter="pinned" id="pinnedFilterBtn" class="filter-pill hidden px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Đã ghim <span id="pinnedCountBadge" class="ml-0.5 font-mono">(0)</span>
+          </button>
+        </div>
+
+        <!-- Trạng thái số lượng kết quả -->
+        <div id="statusBar" class="hidden items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 flex-shrink-0">
+          <span>
+            <strong id="resultCount" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">0</strong> câu
+          </span>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Nội dung chính -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
-    <!-- Thông báo Toast khi Copy -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+    <!-- Thông báo Toast khi Copy / Ghim -->
     <div
       id="toastNotification"
       class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-200 bg-slate-900 dark:bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg font-medium text-sm flex items-center gap-2"
     >
-      <svg class="w-4 h-4 text-emerald-400 dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg class="w-4 h-4 text-emerald-400 dark:text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
       </svg>
       <span id="toastMessage">Đã sao chép đáp án!</span>
     </div>
 
-    <!-- Khung hướng dẫn tối giản khi mới mở trang / ô tìm kiếm trống -->
-    <section id="idleGuideState" class="max-w-xl mx-auto mt-4 sm:mt-8 p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm text-center">
-      <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-100 dark:border-indigo-900">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-      </div>
-      <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
-        Sẵn sàng tra cứu nhanh 35 câu hỏi
-      </h2>
-      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5">
-        Danh sách câu hỏi được ẩn mặc định cho gọn. Hãy gõ <strong class="text-slate-700 dark:text-slate-200">4 số cuối của Mã ID</strong> (bỏ đầu <code class="font-mono text-indigo-600 dark:text-indigo-400 font-bold">45</code> chung) hoặc gõ từ khóa tiếng Việt vào ô phía trên.
-      </p>
+    <!-- Nút Cuộn lên đầu trang -->
+    <button
+      id="scrollTopBtn"
+      type="button"
+      class="fixed bottom-5 left-5 z-40 hidden p-2.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-md text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+      title="Lên đầu trang"
+      aria-label="Lên đầu trang"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
 
-      <!-- Ví dụ tra cứu nhanh (bấm thử trực tiếp) -->
-      <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
-        <span class="text-slate-400 dark:text-slate-500 font-medium">Thử nhanh:</span>
-        <button type="button" data-quick-query="7214" class="quick-sample-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
-          #7214
-        </button>
-        <button type="button" data-quick-query="8629" class="quick-sample-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
-          #8629
-        </button>
-        <button type="button" data-quick-query="8518" class="quick-sample-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
-          #8518
-        </button>
-        <button type="button" data-quick-query="python" class="quick-sample-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-300 dark:hover:text-indigo-300 transition">
-          python
-        </button>
+    <!-- Bảng điều khiển tra cứu nhanh khi ô tìm kiếm trống & chưa chọn bộ lọc -->
+    <section id="idleGuideState" class="space-y-4">
+      <!-- Lịch sử tra gần đây (tự ẩn nếu chưa có) -->
+      <div id="recentHistoryBox" class="hidden p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Tra gần đây
+          </span>
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition"
+          >
+            Xóa lịch sử
+          </button>
+        </div>
+        <div id="recentHistoryList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Bảng chọn nhanh 35 mã ID (1 bấm ra ngay đáp án) -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              Chọn nhanh theo Mã ID (35 câu)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Bấm trực tiếp mã bên dưới hoặc gõ 4 số cuối / từ khóa bất kỳ trên bàn phím
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="sortIdGridBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition"
+              title="Đổi sắp xếp giữa Số câu (1→35) và Mã ID tăng dần"
+            >
+              Sắp xếp: <strong id="sortIdGridLabel">Câu 1→35</strong>
+            </button>
+            <button
+              id="browseAllBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm"
+            >
+              Xem tất cả 35 câu
+            </button>
+          </div>
+        </div>
+
+        <!-- Lưới nút mã ID siêu gọn -->
+        <div id="quickIdGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2"></div>
+
+        <!-- Chú thích màu sắc & phím tắt -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Chọn đáp án</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Đúng / Sai</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Kéo – Thả</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>Hot Spot</span>
+            <span class="inline-flex items-center gap-1"><span class="text-amber-500 font-bold">★</span>Có dự phòng</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-2">
+            <span><kbd class="px-1.5 py-0.5 font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">Enter</kbd> copy đáp án #1</span>
+            <span><kbd class="px-1.5 py-0.5 font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">Esc</kbd> xóa nhanh</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Danh sách kết quả (chỉ hiện khi có từ khóa tra cứu) -->
-    <div id="questionsContainer" class="hidden space-y-4"></div>
+    <!-- Danh sách kết quả -->
+    <div id="questionsContainer" class="hidden space-y-3.5"></div>
 
     <!-- Trạng thái không tìm thấy -->
-    <div id="emptyState" class="hidden max-w-xl mx-auto mt-4 text-center py-12 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+    <div id="emptyState" class="hidden max-w-xl mx-auto mt-4 text-center py-10 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div class="w-11 h-11 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
       <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">Không tìm thấy câu hỏi phù hợp</h3>
       <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
-        Kiểm tra lại 4 số cuối Mã ID hoặc thử từ khóa ngắn hơn (nhấn <kbd class="px-1.5 py-0.5 text-xs font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">Esc</kbd> để xóa).
+        Kiểm tra lại 4 số cuối Mã ID, bỏ bộ lọc đang chọn hoặc thử từ khóa ngắn hơn.
       </p>
       <button
         id="resetEmptyBtn"
         type="button"
         class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition"
       >
-        Xóa ô tìm kiếm
+        Xóa tìm kiếm &amp; bộ lọc (Esc)
       </button>
     </div>
   </main>
 
   <!-- Chân trang với chữ ký thương hiệu devbyThkc -->
-  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-3.5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
       <span>GMetrix Generative AI Foundations • Bộ dữ liệu chuẩn 35 câu</span>
       <span class="font-medium">
@@ -683,7 +827,7 @@
     ];
 
     // =========================================================================
-    // 2. HÀM CHUẨN HÓA TIẾNG VIỆT KHÔNG DẤU & LẬP CHỈ MỤC TÌM KIẾM SIÊU TỐC
+    // 2. HÀM CHUẨN HÓA TIẾNG VIỆT KHÔNG DẤU, HIGHLIGHT & LẬP CHỈ MỤC SIÊU TỐC
     // =========================================================================
     function removeVietnameseTones(str) {
       return str
@@ -695,7 +839,61 @@
         .trim();
     }
 
-    // Tiền xử lý chuỗi tìm kiếm (hỗ trợ cả 4 số rút gọn lẫn 6 số đầy đủ 45xxxx)
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Highlight từ khóa không phân biệt dấu tiếng Việt, giữ nguyên chữ gốc
+    function highlightText(text, tokens) {
+      const nfcText = String(text).normalize("NFC");
+      const safe = escapeHtml(nfcText);
+      if (!tokens || tokens.length === 0) return safe;
+
+      // Xây ánh xạ từng ký tự của chuỗi gốc -> chuỗi không dấu (chữ thường)
+      const chars = Array.from(nfcText);
+      const normChars = chars.map((ch) =>
+        ch
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "d")
+          .toLowerCase()
+      );
+      const normStr = normChars.join("");
+      const mask = new Array(chars.length).fill(false);
+
+      tokens.forEach((tk) => {
+        if (!tk || tk.length < 2) return;
+        let idx = normStr.indexOf(tk);
+        while (idx !== -1) {
+          for (let i = idx; i < idx + tk.length && i < mask.length; i++) {
+            mask[i] = true;
+          }
+          idx = normStr.indexOf(tk, idx + tk.length);
+        }
+      });
+
+      let out = "";
+      let inMark = false;
+      for (let i = 0; i < chars.length; i++) {
+        if (mask[i] && !inMark) {
+          out += '<mark class="hl">';
+          inMark = true;
+        } else if (!mask[i] && inMark) {
+          out += "</mark>";
+          inMark = false;
+        }
+        out += escapeHtml(chars[i]);
+      }
+      if (inMark) out += "</mark>";
+      return out;
+    }
+
+    // Tiền xử lý chuỗi tìm kiếm (hỗ trợ 4 số rút gọn, 6 số 45xxxx, số câu c1/cau 1, tiếng Việt không dấu)
     const INDEXED_QUESTIONS = QUESTIONS_DATA.map((q) => {
       let answerParts = [];
       if (q.answers) answerParts.push(...q.answers);
@@ -703,7 +901,7 @@
       if (q.pairs) answerParts.push(...q.pairs.map((p) => `${p.target} ${p.source}`));
       if (q.hotspotText) answerParts.push(q.hotspotText);
 
-      const rawCombined = `${q.id} ${q.fullId} cau ${q.num} ${q.typeLabel} ${q.question} ${answerParts.join(" ")} ${q.explanation}`;
+      const rawCombined = `${q.id} ${q.fullId} cau ${q.num} c${q.num} ${q.typeLabel} ${q.question} ${answerParts.join(" ")} ${q.explanation}`;
       return {
         ...q,
         searchNorm: removeVietnameseTones(rawCombined),
@@ -712,14 +910,36 @@
     });
 
     // =========================================================================
-    // 3. QUẢN LÝ TRẠNG THÁI & GIAO DIỆN (ẨN DANH SÁCH KHI CHƯA NHẬP)
+    // 3. QUẢN LÝ TRẠNG THÁI, LƯU TRỮ CỤC BỘ & PHẦN TỬ DOM
     // =========================================================================
     let allExplanationsOpen = false;
+    let activeFilter = null; // null = chế độ màn hình nhanh; "all" | "choice" | "yesno" | "dragdrop" | "hotspot" | "noteV3" | "pinned"
+    let compactMode = localStorage.getItem("gmetrix_genai_compact") === "1";
+    let sortGridById = localStorage.getItem("gmetrix_genai_sort_id") === "1";
+    let currentFiltered = [];
+
     const expandedIds = new Set();
+    const expandedQuestionStems = new Set();
+
+    function loadJsonSet(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const pinnedIds = new Set(loadJsonSet("gmetrix_genai_pinned"));
+    let recentIds = loadJsonSet("gmetrix_genai_recent");
 
     const searchInput = document.getElementById("searchInput");
+    const searchBoxWrapper = document.getElementById("searchBoxWrapper");
+    const prefixBadge = document.getElementById("prefixBadge");
+    const pasteSearchBtn = document.getElementById("pasteSearchBtn");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
     const resetEmptyBtn = document.getElementById("resetEmptyBtn");
+    const brandHomeBtn = document.getElementById("brandHomeBtn");
     const statusBar = document.getElementById("statusBar");
     const idleGuideState = document.getElementById("idleGuideState");
     const questionsContainer = document.getElementById("questionsContainer");
@@ -727,19 +947,100 @@
     const resultCount = document.getElementById("resultCount");
     const toggleAllExplainBtn = document.getElementById("toggleAllExplainBtn");
     const toggleAllText = document.getElementById("toggleAllText");
+    const compactModeBtn = document.getElementById("compactModeBtn");
+    const compactModeText = document.getElementById("compactModeText");
+    const quickIdGrid = document.getElementById("quickIdGrid");
+    const sortIdGridBtn = document.getElementById("sortIdGridBtn");
+    const sortIdGridLabel = document.getElementById("sortIdGridLabel");
+    const browseAllBtn = document.getElementById("browseAllBtn");
+    const recentHistoryBox = document.getElementById("recentHistoryBox");
+    const recentHistoryList = document.getElementById("recentHistoryList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const pinnedFilterBtn = document.getElementById("pinnedFilterBtn");
+    const pinnedCountBadge = document.getElementById("pinnedCountBadge");
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
 
-    // Escape HTML an toàn
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function savePinned() {
+      localStorage.setItem("gmetrix_genai_pinned", JSON.stringify([...pinnedIds]));
+      updatePinnedBadge();
+    }
+
+    function recordRecent(id) {
+      recentIds = [id, ...recentIds.filter((x) => x !== id)].slice(0, 8);
+      localStorage.setItem("gmetrix_genai_recent", JSON.stringify(recentIds));
+      renderRecentHistory();
+    }
+
+    function updatePinnedBadge() {
+      const count = pinnedIds.size;
+      pinnedCountBadge.textContent = `(${count})`;
+      if (count > 0 || activeFilter === "pinned") {
+        pinnedFilterBtn.classList.remove("hidden");
+      } else {
+        pinnedFilterBtn.classList.add("hidden");
+      }
+    }
+
+    function updateCompactModeUI() {
+      if (compactMode) {
+        compactModeBtn.classList.add(
+          "bg-emerald-50",
+          "border-emerald-300",
+          "text-emerald-700",
+          "dark:bg-emerald-950/70",
+          "dark:border-emerald-700",
+          "dark:text-emerald-300"
+        );
+        compactModeBtn.classList.remove(
+          "bg-slate-100",
+          "border-slate-200",
+          "text-slate-700",
+          "dark:bg-slate-800",
+          "dark:border-slate-700",
+          "dark:text-slate-200"
+        );
+        compactModeText.textContent = "Đang gọn";
+      } else {
+        compactModeBtn.classList.remove(
+          "bg-emerald-50",
+          "border-emerald-300",
+          "text-emerald-700",
+          "dark:bg-emerald-950/70",
+          "dark:border-emerald-700",
+          "dark:text-emerald-300"
+        );
+        compactModeBtn.classList.add(
+          "bg-slate-100",
+          "border-slate-200",
+          "text-slate-700",
+          "dark:bg-slate-800",
+          "dark:border-slate-700",
+          "dark:text-slate-200"
+        );
+        compactModeText.textContent = "Chế độ gọn";
+      }
+    }
+
+    function updateFilterPillsUI() {
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        const f = pill.getAttribute("data-filter");
+        const isActive = activeFilter === f;
+        if (isActive) {
+          pill.className =
+            "filter-pill px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition border bg-indigo-600 text-white border-indigo-600 shadow-sm";
+        } else {
+          pill.className =
+            "filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border bg-slate-100 hover:bg-slate-200/80 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700";
+        }
+        if (f === "pinned" && pinnedIds.size === 0 && !isActive) {
+          pill.classList.add("hidden");
+        }
+      });
     }
 
     // Tạo nội dung plain-text để Copy nhanh
     function getCopyableText(q) {
-      let header = `[#${q.id} (${q.fullId}) | Câu ${q.num}] `;
+      let header = `[#${q.id} | Câu ${q.num}] `;
       if (q.category === "choice") {
         return header + q.answers.map((a) => `✓ ${a}`).join(" | ");
       }
@@ -765,11 +1066,22 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add("translate-y-20", "opacity-0");
-      }, 1800);
+      }, 1700);
     }
 
-    // Sao chép vào clipboard (tương thích mọi trình duyệt/iFrame)
-    function copyTextToClipboard(text, idLabel) {
+    // Sao chép vào clipboard
+    function copyTextToClipboard(text, toastLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(toastLabel))
+          .catch(() => fallbackCopy(text, toastLabel));
+      } else {
+        fallbackCopy(text, toastLabel);
+      }
+    }
+
+    function fallbackCopy(text, toastLabel) {
       const textarea = document.createElement("textarea");
       textarea.value = text;
       textarea.style.position = "fixed";
@@ -778,24 +1090,153 @@
       textarea.select();
       try {
         document.execCommand("copy");
-        showToast(`Đã sao chép đáp án #${idLabel}!`);
-      } catch (err) {
+        showToast(toastLabel);
+      } catch {
         showToast("Không thể sao chép tự động.");
       }
       document.body.removeChild(textarea);
     }
 
+    // Màu chấm phân loại cho lưới ID nhanh
+    function getCategoryDotClass(cat) {
+      if (cat === "choice") return "bg-emerald-500";
+      if (cat === "yesno") return "bg-indigo-500";
+      if (cat === "dragdrop") return "bg-sky-500";
+      if (cat === "hotspot") return "bg-purple-500";
+      return "bg-slate-400";
+    }
+
+    function getCategoryBadgeClass(cat) {
+      if (cat === "choice")
+        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70";
+      if (cat === "yesno")
+        return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/70";
+      if (cat === "dragdrop")
+        return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70";
+      if (cat === "hotspot")
+        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70";
+      return "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700";
+    }
+
+    // Render lịch sử tra gần đây
+    function renderRecentHistory() {
+      if (recentIds.length === 0) {
+        recentHistoryBox.classList.add("hidden");
+        return;
+      }
+      recentHistoryBox.classList.remove("hidden");
+      recentHistoryList.innerHTML = recentIds
+        .map((id) => {
+          const q = QUESTIONS_DATA.find((x) => x.id === id);
+          if (!q) return "";
+          return `
+            <button
+              type="button"
+              data-jump-id="${q.id}"
+              class="jump-id-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-200 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-slate-700 transition"
+              title="Câu ${q.num}: ${escapeHtml(q.question.slice(0, 60))}..."
+            >
+              <span class="w-1.5 h-1.5 rounded-full ${getCategoryDotClass(q.category)}"></span>
+              <span class="font-mono font-bold">#${q.id}</span>
+              <span class="text-[11px] opacity-65">C${q.num}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      recentHistoryList.querySelectorAll(".jump-id-btn").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToId(btn.getAttribute("data-jump-id")));
+      });
+    }
+
+    // Render lưới 35 mã ID chọn nhanh
+    function renderQuickIdGrid() {
+      sortIdGridLabel.textContent = sortGridById ? "Mã ID ↑" : "Câu 1→35";
+      const list = [...QUESTIONS_DATA].sort((a, b) =>
+        sortGridById ? Number(a.id) - Number(b.id) : a.num - b.num
+      );
+
+      quickIdGrid.innerHTML = list
+        .map((q) => {
+          const isPinned = pinnedIds.has(q.id);
+          return `
+            <button
+              type="button"
+              data-jump-id="${q.id}"
+              class="jump-id-btn group relative flex items-center justify-between px-2.5 py-2 rounded-xl border text-left transition ${
+                q.noteV3
+                  ? "bg-amber-50/70 hover:bg-amber-100/80 border-amber-200 dark:bg-amber-950/30 dark:hover:bg-amber-950/60 dark:border-amber-800/70"
+                  : "bg-slate-50/80 hover:bg-indigo-50 border-slate-200/80 hover:border-indigo-300 dark:bg-slate-800/70 dark:hover:bg-indigo-950/60 dark:border-slate-700/80 dark:hover:border-indigo-700"
+              }"
+              title="Câu ${q.num} (${q.fullId}) — ${q.typeLabel}"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full flex-shrink-0 ${getCategoryDotClass(q.category)}"></span>
+                <span class="font-mono font-extrabold text-xs sm:text-sm text-slate-800 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300">
+                  ${q.id}
+                </span>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 flex items-center gap-0.5">
+                ${q.noteV3 ? '<span class="text-amber-500">★</span>' : ""}
+                ${isPinned ? '<span class="text-indigo-500">●</span>' : ""}
+                C${q.num}
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      quickIdGrid.querySelectorAll(".jump-id-btn").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToId(btn.getAttribute("data-jump-id")));
+      });
+    }
+
+    function jumpToId(id) {
+      activeFilter = null;
+      updateFilterPillsUI();
+      searchInput.value = id;
+      recordRecent(id);
+      renderQuestions();
+      searchInput.focus();
+      searchInput.select();
+    }
+
+    // Dải mẫu nhanh Y · Y · N cho câu Đúng/Sai (liếc 0.2s thấy ngay trình tự)
+    function renderYesNoPatternPills(q) {
+      if (q.category !== "yesno" || !q.statements) return "";
+      const pills = q.statements
+        .map((st) => {
+          const isYes = st.ans === "YES";
+          return `<span class="px-1.5 py-0.5 rounded font-mono text-[11px] font-extrabold ${
+            isYes
+              ? "bg-emerald-600 text-white"
+              : "bg-rose-600 text-white"
+          }">${isYes ? "Y" : "N"}</span>`;
+        })
+        .join('<span class="text-slate-300 dark:text-slate-600 font-bold">·</span>');
+
+      return `
+        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Thứ tự đáp án nhanh: ${q.statements.map((s) => s.ans).join(" - ")}">
+          ${pills}
+        </div>
+      `;
+    }
+
     // Render phần khối đáp án trực quan theo từng dạng bài
-    function renderAnswerBlock(q) {
+    function renderAnswerBlock(q, hlTokens) {
       if (q.category === "choice") {
         return `
           <div class="space-y-2">
             ${q.answers
               .map(
                 (ans) => `
-              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70">
+              <div
+                data-copy-single="${escapeHtml(ans)}"
+                class="copy-single-item cursor-pointer group flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/70 border border-emerald-200/90 dark:border-emerald-800/80 transition"
+                title="Bấm để sao chép riêng đáp án này"
+              >
                 <span class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">✓</span>
-                <span class="text-sm sm:text-base font-bold text-emerald-950 dark:text-emerald-200 leading-snug">${escapeHtml(ans)}</span>
+                <span class="flex-1 text-sm sm:text-base font-bold text-emerald-950 dark:text-emerald-100 leading-snug">${highlightText(ans, hlTokens)}</span>
               </div>
             `
               )
@@ -806,25 +1247,25 @@
 
       if (q.category === "yesno") {
         return `
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             ${q.statements
-              .map((st) => {
+              .map((st, idx) => {
                 const isYes = st.ans === "YES";
                 return `
                 <div class="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border ${
                   isYes
-                    ? "bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60"
-                    : "bg-rose-50/80 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60"
+                    ? "bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60"
+                    : "bg-rose-50/85 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60"
                 }">
-                  <span class="flex-shrink-0 px-2.5 py-1 rounded-lg font-mono font-extrabold text-xs sm:text-sm tracking-wide shadow-sm ${
+                  <span class="flex-shrink-0 w-14 text-center py-1 rounded-lg font-mono font-extrabold text-xs tracking-wide shadow-sm ${
                     isYes ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
                   }">
-                    [${st.ans}]
+                    ${st.ans}
                   </span>
-                  <span class="text-sm sm:text-base font-semibold leading-snug ${
-                    isYes ? "text-emerald-950 dark:text-emerald-200" : "text-rose-950 dark:text-rose-200"
+                  <span class="flex-1 text-sm sm:text-[15px] font-semibold leading-snug pt-0.5 ${
+                    isYes ? "text-emerald-950 dark:text-emerald-100" : "text-rose-950 dark:text-rose-100"
                   }">
-                    ${escapeHtml(st.text)}
+                    <span class="font-mono text-xs opacity-50 mr-1">${idx + 1}.</span>${highlightText(st.text, hlTokens)}
                   </span>
                 </div>
               `;
@@ -839,18 +1280,18 @@
           <div class="space-y-2">
             ${q.pairs
               .map(
-                (pair) => `
-              <div class="p-3 rounded-xl bg-sky-50/85 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/60 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                <div class="flex-1 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
-                  <span class="inline-block text-[11px] uppercase tracking-wider font-bold text-sky-700 dark:text-sky-400 mr-1.5">[Ô đích]</span>
-                  ${escapeHtml(pair.target)}
+                (pair, idx) => `
+              <div class="p-2.5 sm:p-3 rounded-xl bg-sky-50/85 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/60 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                <div class="flex-1 text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider font-extrabold bg-sky-100 dark:bg-sky-900/80 text-sky-700 dark:text-sky-300 mr-1.5">Ô ${idx + 1}</span>
+                  ${highlightText(pair.target, hlTokens)}
                 </div>
-                <div class="flex-shrink-0 font-mono font-extrabold text-sky-600 dark:text-sky-400 text-sm sm:text-base px-1">
+                <div class="flex-shrink-0 font-mono font-extrabold text-sky-600 dark:text-sky-400 text-sm px-0.5 select-none">
                   ◄—
                 </div>
-                <div class="flex-1 text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-300 bg-white/80 dark:bg-slate-900/70 px-3 py-1.5 rounded-lg border border-sky-200/80 dark:border-sky-800">
-                  <span class="inline-block text-[11px] uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400 mr-1">[Thẻ kéo]</span>
-                  ${escapeHtml(pair.source)}
+                <div class="flex-1 text-sm sm:text-[15px] font-bold text-emerald-800 dark:text-emerald-200 bg-white/90 dark:bg-slate-900/80 px-3 py-1.5 rounded-lg border border-emerald-200/80 dark:border-emerald-800/70 leading-snug">
+                  <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold text-emerald-600 dark:text-emerald-400 mr-1">[Kéo]</span>
+                  ${highlightText(pair.source, hlTokens)}
                 </div>
               </div>
             `
@@ -864,7 +1305,7 @@
         return `
           <div class="flex items-start gap-2.5 p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/70">
             <span class="mt-0.5 flex-shrink-0 px-2 py-0.5 rounded-lg bg-purple-600 text-white font-bold text-xs shadow-sm">VÙNG CHỌN</span>
-            <span class="text-sm sm:text-base font-bold text-purple-950 dark:text-purple-200 leading-snug">${escapeHtml(q.hotspotText)}</span>
+            <span class="text-sm sm:text-base font-bold text-purple-950 dark:text-purple-100 leading-snug">${highlightText(q.hotspotText, hlTokens)}</span>
           </div>
         `;
       }
@@ -872,12 +1313,22 @@
       return "";
     }
 
-    // Render danh sách kết quả (CHỈ hiển thị khi có từ khóa tra cứu)
+    // =========================================================================
+    // 4. LOGIC TÌM KIẾM THÔNG MINH & RENDER KẾT QUẢ
+    // =========================================================================
     function renderQuestions() {
       const rawQuery = searchInput.value.trim();
 
-      // 1. Khi ô tìm kiếm trống -> ẩn danh sách kết quả, hiện khung hướng dẫn tối giản
-      if (!rawQuery) {
+      // Hiện/ẩn nút Dán nhanh khi ô tìm kiếm trống
+      if (rawQuery) {
+        pasteSearchBtn.classList.add("hidden");
+      } else {
+        pasteSearchBtn.classList.remove("hidden");
+      }
+
+      // 1. Khi ô tìm kiếm trống VÀ chưa chọn bộ lọc -> hiện Bảng chọn nhanh 35 mã ID
+      if (!rawQuery && !activeFilter) {
+        currentFiltered = [];
         questionsContainer.innerHTML = "";
         questionsContainer.classList.add("hidden");
         emptyState.classList.add("hidden");
@@ -886,6 +1337,9 @@
         toggleAllExplainBtn.classList.add("hidden");
         toggleAllExplainBtn.classList.remove("flex");
         idleGuideState.classList.remove("hidden");
+        searchBoxWrapper.classList.remove("ring-2", "ring-emerald-500/40", "!border-emerald-500");
+        renderRecentHistory();
+        renderQuickIdGrid();
         return;
       }
 
@@ -893,31 +1347,71 @@
       statusBar.classList.remove("hidden");
       statusBar.classList.add("flex");
 
-      // Chuẩn hóa chuỗi số nếu người dùng gõ cả tiền tố "45" (ví dụ 457214 -> ưu tiên khớp 7214)
-      const digitsOnly = rawQuery.replace(/^#/, "");
-      const stripped45 = /^45\d{1,4}$/.test(digitsOnly) ? digitsOnly.slice(2) : digitsOnly;
+      // Chuẩn hóa truy vấn số / số câu / từ khóa
+      const cleanQuery = rawQuery.replace(/^#/, "").trim();
+      const isPureDigits = /^\d+$/.test(cleanQuery);
+      const stripped45 = /^45\d{1,4}$/.test(cleanQuery) ? cleanQuery.slice(2) : cleanQuery;
+      const numMatch = /^(?:cau|c)\s*(\d{1,2})$/i.exec(removeVietnameseTones(rawQuery));
 
       const normQuery = removeVietnameseTones(rawQuery);
-      const tokens = normQuery ? normQuery.split(/\s+/) : [];
+      const tokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+      const hlTokens = isPureDigits || numMatch ? [] : tokens;
 
-      const filtered = INDEXED_QUESTIONS.filter((q) => {
-        if (/^\d+$/.test(digitsOnly)) {
-          return q.id.includes(stripped45) || q.fullId.includes(digitsOnly);
+      // Bước lọc theo bộ lọc dạng bài (nếu có)
+      let baseList = INDEXED_QUESTIONS;
+      if (activeFilter && activeFilter !== "all") {
+        if (activeFilter === "noteV3") {
+          baseList = baseList.filter((q) => q.noteV3);
+        } else if (activeFilter === "pinned") {
+          baseList = baseList.filter((q) => pinnedIds.has(q.id));
+        } else {
+          baseList = baseList.filter((q) => q.category === activeFilter);
         }
-        return tokens.every((tk) => q.searchNorm.includes(tk) || q.searchRaw.includes(tk));
-      });
-
-      // Sắp xếp ưu tiên khớp chính xác 4 số cuối Mã ID lên đầu
-      if (/^\d+$/.test(digitsOnly)) {
-        filtered.sort((a, b) => {
-          const aScore = a.id === stripped45 ? 0 : a.id.startsWith(stripped45) ? 1 : a.id.endsWith(stripped45) ? 2 : 3;
-          const bScore = b.id === stripped45 ? 0 : b.id.startsWith(stripped45) ? 1 : b.id.endsWith(stripped45) ? 2 : 3;
-          if (aScore !== bScore) return aScore - bScore;
-          return a.num - b.num;
-        });
       }
 
+      // Bước lọc theo từ khóa tìm kiếm
+      let filtered = baseList;
+      if (rawQuery) {
+        filtered = baseList.filter((q) => {
+          if (numMatch) {
+            return q.num === Number(numMatch[1]);
+          }
+          if (isPureDigits) {
+            return q.id.includes(stripped45) || q.fullId.includes(cleanQuery) || String(q.num) === cleanQuery;
+          }
+          return tokens.every((tk) => q.searchNorm.includes(tk) || q.searchRaw.includes(tk));
+        });
+
+        // Sắp xếp ưu tiên khớp chính xác 4 số cuối Mã ID lên đầu
+        if (isPureDigits) {
+          filtered.sort((a, b) => {
+            const getScore = (item) => {
+              if (item.id === stripped45) return 0;
+              if (item.id.startsWith(stripped45)) return 1;
+              if (item.id.endsWith(stripped45)) return 2;
+              if (item.id.includes(stripped45)) return 3;
+              if (String(item.num) === cleanQuery) return 4;
+              return 5;
+            };
+            const diff = getScore(a) - getScore(b);
+            return diff !== 0 ? diff : a.num - b.num;
+          });
+        }
+      }
+
+      currentFiltered = filtered;
       resultCount.textContent = filtered.length;
+
+      // Hiệu ứng viền xanh lá khi khớp chính xác 1 mã ID 4 chữ số
+      const isExactIdMatch =
+        isPureDigits && filtered.length > 0 && filtered[0].id === stripped45 && stripped45.length === 4;
+
+      if (isExactIdMatch) {
+        searchBoxWrapper.classList.add("ring-2", "ring-emerald-500/40", "!border-emerald-500");
+        recordRecent(filtered[0].id);
+      } else {
+        searchBoxWrapper.classList.remove("ring-2", "ring-emerald-500/40", "!border-emerald-500");
+      }
 
       if (filtered.length === 0) {
         questionsContainer.innerHTML = "";
@@ -934,89 +1428,208 @@
       toggleAllExplainBtn.classList.add("flex");
 
       questionsContainer.innerHTML = filtered
-        .map((q) => {
+        .map((q, index) => {
           const isExpanded = allExplanationsOpen || expandedIds.has(q.id);
-          const cardBorder = q.noteV3
-            ? "border-amber-300 dark:border-amber-700/80 ring-1 ring-amber-400/30"
-            : "border-slate-200 dark:border-slate-800";
+          const isPinned = pinnedIds.has(q.id);
+          const isStemExpanded = expandedQuestionStems.has(q.id);
+          const isTopExact = index === 0 && isExactIdMatch;
+
+          let cardBorder = "border-slate-200 dark:border-slate-800";
+          if (isTopExact) {
+            cardBorder = "border-emerald-400 dark:border-emerald-600 ring-2 ring-emerald-400/25";
+          } else if (q.noteV3) {
+            cardBorder = "border-amber-300 dark:border-amber-700/80 ring-1 ring-amber-400/30";
+          }
+
+          const questionHtml = compactMode
+            ? `
+              <button
+                type="button"
+                data-stem-id="${q.id}"
+                class="stem-toggle-btn w-full text-left text-xs sm:text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition ${
+                  isStemExpanded ? "" : "line-clamp-1"
+                }"
+                title="Bấm để xem/thu gọn đầy đủ đề bài"
+              >
+                <span class="font-semibold text-slate-400 dark:text-slate-500 mr-1">Đề:</span>${highlightText(q.question, hlTokens)}
+              </button>
+            `
+            : `
+              <p class="text-sm sm:text-[15px] font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${highlightText(q.question, hlTokens)}
+              </p>
+            `;
+
+          const noteV3Banner = q.noteV3
+            ? `
+              <div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <span class="text-amber-500 text-sm leading-none mt-0.5">★</span>
+                <span>${escapeHtml(q.explanation)}</span>
+              </div>
+            `
+            : "";
+
+          const answerBlockHtml = renderAnswerBlock(q, hlTokens);
 
           return `
-            <article class="bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition-shadow p-4 sm:p-5">
-              <!-- Hàng trên cùng: Badge Mã ID rút gọn 4 số (#7214), Số câu gốc, Dạng câu hỏi & Nút Copy -->
+            <article class="card-enter bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition-shadow p-3.5 sm:p-5">
+              <!-- Hàng trên cùng: Badge Mã ID, Số câu, Dạng bài, Mẫu nhanh Y/N, Ghim & Copy -->
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="inline-flex items-center px-3 py-1 rounded-xl font-mono text-base sm:text-lg font-extrabold bg-indigo-600 text-white tracking-wider shadow-sm" title="Mã đầy đủ: ${q.fullId}">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    data-copy-id-only="${q.fullId}"
+                    class="copy-id-btn inline-flex items-center px-2.5 py-1 rounded-xl font-mono text-sm sm:text-base font-extrabold ${
+                      isTopExact ? "bg-emerald-600 hover:bg-emerald-700" : "bg-indigo-600 hover:bg-indigo-700"
+                    } text-white tracking-wider shadow-sm transition"
+                    title="Bấm để sao chép mã đầy đủ: ${q.fullId}"
+                  >
                     #${q.id}
-                  </span>
-                  <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  </button>
+                  <span class="px-2 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                     Câu ${q.num}
                   </span>
-                  <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                  <span class="px-2 py-1 rounded-xl text-[11px] sm:text-xs font-semibold border ${getCategoryBadgeClass(q.category)}">
                     ${q.typeLabel}
                   </span>
+                  ${renderYesNoPatternPills(q)}
                   ${
-                    q.noteV3
-                      ? `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
-                          ★ Có ghi chú dự phòng
+                    isTopExact
+                      ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200">
+                          ✓ Khớp chính xác
                         </span>`
                       : ""
                   }
                 </div>
 
-                <button
-                  type="button"
-                  data-copy-id="${q.id}"
-                  class="copy-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5"
-                  title="Sao chép đáp án câu này"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                  <span>Copy đáp án</span>
-                </button>
-              </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-pin-id="${q.id}"
+                    class="pin-btn p-1.5 rounded-xl border transition ${
+                      isPinned
+                        ? "bg-amber-50 border-amber-300 text-amber-500 dark:bg-amber-950/60 dark:border-amber-700"
+                        : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-400 hover:text-amber-500 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700"
+                    }"
+                    title="${isPinned ? "Bỏ ghim câu này" : "Ghim câu này để xem lại"}"
+                    aria-label="Ghim câu hỏi"
+                  >
+                    <svg class="w-4 h-4" fill="${isPinned ? "currentColor" : "none"}" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                  </button>
 
-              <!-- Đề bài -->
-              <p class="text-sm sm:text-[15px] font-medium text-slate-700 dark:text-slate-300 leading-relaxed mb-3.5">
-                ${escapeHtml(q.question)}
-              </p>
-
-              <!-- Khối đáp án chuẩn xác (liếc mắt thấy ngay) -->
-              <div class="mb-3">
-                ${renderAnswerBlock(q)}
-              </div>
-
-              <!-- Thanh mở rộng Giải thích chi tiết -->
-              <div class="pt-1">
-                <button
-                  type="button"
-                  data-explain-id="${q.id}"
-                  class="explain-toggle-btn inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 py-1 transition"
-                >
-                  <svg class="w-4 h-4 transform transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                  <span>${isExpanded ? "Ẩn giải thích chi tiết" : "Xem giải thích chi tiết"}</span>
-                </button>
-
-                <div class="${isExpanded ? "block" : "hidden"} mt-2 p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <span class="font-bold text-slate-900 dark:text-white mr-1">Giải thích:</span>
-                  ${escapeHtml(q.explanation)}
+                  <button
+                    type="button"
+                    data-copy-id="${q.id}"
+                    class="copy-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1"
+                    title="Sao chép đáp án câu này"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
                 </div>
               </div>
+
+              ${
+                compactMode
+                  ? `
+                    <!-- Chế độ Gọn: ĐÁP ÁN LÊN ĐẦU -->
+                    <div class="mb-2.5">${answerBlockHtml}${noteV3Banner}</div>
+                    <div class="mb-1.5">${questionHtml}</div>
+                  `
+                  : `
+                    <!-- Chế độ Đầy đủ: Đề bài -> Đáp án -->
+                    <div class="mb-3">${questionHtml}</div>
+                    <div class="mb-2.5">${answerBlockHtml}${noteV3Banner}</div>
+                  `
+              }
+
+              <!-- Thanh mở rộng Giải thích chi tiết (ẩn nút thừa nếu noteV3 đã hiện nguyên giải thích) -->
+              ${
+                q.noteV3
+                  ? ""
+                  : `
+                <div class="pt-0.5">
+                  <button
+                    type="button"
+                    data-explain-id="${q.id}"
+                    class="explain-toggle-btn inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 py-1 transition"
+                  >
+                    <svg class="w-3.5 h-3.5 transform transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <span>${isExpanded ? "Ẩn giải thích" : "Xem giải thích"}</span>
+                  </button>
+
+                  <div class="${isExpanded ? "block" : "hidden"} mt-1.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <span class="font-bold text-slate-900 dark:text-white mr-1">Giải thích:</span>
+                    ${highlightText(q.explanation, hlTokens)}
+                  </div>
+                </div>
+              `
+              }
             </article>
           `;
         })
         .join("");
 
-      // Gắn sự kiện Copy cho từng nút
+      // Gắn sự kiện Copy đáp án cả câu
       document.querySelectorAll(".copy-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-copy-id");
           const item = QUESTIONS_DATA.find((x) => x.id === targetId);
           if (item) {
-            copyTextToClipboard(getCopyableText(item), item.id);
+            copyTextToClipboard(getCopyableText(item), `Đã sao chép đáp án #${item.id}!`);
           }
+        });
+      });
+
+      // Gắn sự kiện Copy nhanh 1 đáp án trắc nghiệm khi bấm trực tiếp vào dòng đáp án
+      document.querySelectorAll(".copy-single-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const text = el.getAttribute("data-copy-single");
+          if (text) copyTextToClipboard(text, "Đã sao chép dòng đáp án!");
+        });
+      });
+
+      // Gắn sự kiện Copy mã đầy đủ 45xxxx khi bấm vào badge #ID
+      document.querySelectorAll(".copy-id-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const fullId = btn.getAttribute("data-copy-id-only");
+          if (fullId) copyTextToClipboard(fullId, `Đã sao chép mã ${fullId}!`);
+        });
+      });
+
+      // Gắn sự kiện Ghim câu hỏi
+      document.querySelectorAll(".pin-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-pin-id");
+          if (pinnedIds.has(targetId)) {
+            pinnedIds.delete(targetId);
+            showToast(`Đã bỏ ghim #${targetId}`);
+          } else {
+            pinnedIds.add(targetId);
+            showToast(`Đã ghim #${targetId} để xem lại`);
+          }
+          savePinned();
+          updateFilterPillsUI();
+          renderQuestions();
+        });
+      });
+
+      // Gắn sự kiện mở rộng đề bài trong Chế độ gọn
+      document.querySelectorAll(".stem-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-stem-id");
+          if (expandedQuestionStems.has(targetId)) {
+            expandedQuestionStems.delete(targetId);
+          } else {
+            expandedQuestionStems.add(targetId);
+          }
+          renderQuestions();
         });
       });
 
@@ -1026,7 +1639,7 @@
           const targetId = btn.getAttribute("data-explain-id");
           if (allExplanationsOpen) {
             allExplanationsOpen = false;
-            toggleAllText.textContent = "Mở giải thích";
+            toggleAllText.textContent = "Giải thích";
             QUESTIONS_DATA.forEach((x) => {
               if (x.id !== targetId) expandedIds.add(x.id);
             });
@@ -1041,45 +1654,153 @@
     }
 
     // =========================================================================
-    // 4. SỰ KIỆN TÌM KIẾM, PHÍM TẮT ESC & CHẾ ĐỘ SÁNG/TỐI
+    // 5. SỰ KIỆN TÌM KIẾM, BỘ LỌC, PHÍM TẮT TOÀN CỤC & CHẾ ĐỘ SÁNG/TỐI
     // =========================================================================
     function clearAndFocusSearch() {
       searchInput.value = "";
+      activeFilter = null;
+      updateFilterPillsUI();
       renderQuestions();
       searchInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     searchInput.addEventListener("input", renderQuestions);
     clearSearchBtn.addEventListener("click", clearAndFocusSearch);
     resetEmptyBtn.addEventListener("click", clearAndFocusSearch);
+    brandHomeBtn.addEventListener("click", clearAndFocusSearch);
 
-    // Các nút thử nhanh trên khung hướng dẫn ban đầu
-    document.querySelectorAll(".quick-sample-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        searchInput.value = btn.getAttribute("data-quick-query");
-        renderQuestions();
+    // Nút Dán nhanh từ Clipboard
+    pasteSearchBtn.addEventListener("click", async () => {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const clipText = (await navigator.clipboard.readText()).trim();
+          if (clipText) {
+            searchInput.value = clipText;
+            renderQuestions();
+            searchInput.focus();
+            showToast("Đã dán từ Clipboard!");
+          } else {
+            showToast("Clipboard đang trống.");
+          }
+        } catch {
+          searchInput.focus();
+          showToast("Hãy nhấn Ctrl+V để dán.");
+        }
+      } else {
         searchInput.focus();
-      });
-    });
-
-    // Nhấn phím Esc bất kỳ lúc nào -> xóa trắng ô tìm kiếm và quay về màn hình gọn
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        clearAndFocusSearch();
+        showToast("Hãy nhấn Ctrl+V để dán.");
       }
     });
 
-    // Mở / Đóng toàn bộ phần giải thích của các kết quả đang hiện
+    // Bộ lọc dạng câu hỏi
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const chosen = pill.getAttribute("data-filter");
+        if (activeFilter === chosen) {
+          activeFilter = null;
+        } else {
+          activeFilter = chosen;
+        }
+        updateFilterPillsUI();
+        renderQuestions();
+      });
+    });
+
+    // Nút Xem tất cả 35 câu & Đổi sắp xếp lưới ID
+    browseAllBtn.addEventListener("click", () => {
+      activeFilter = "all";
+      updateFilterPillsUI();
+      renderQuestions();
+    });
+
+    sortIdGridBtn.addEventListener("click", () => {
+      sortGridById = !sortGridById;
+      localStorage.setItem("gmetrix_genai_sort_id", sortGridById ? "1" : "0");
+      renderQuickIdGrid();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      recentIds = [];
+      localStorage.removeItem("gmetrix_genai_recent");
+      renderRecentHistory();
+      showToast("Đã xóa lịch sử tra gần đây");
+    });
+
+    // Chế độ Gọn (Ưu tiên đáp án)
+    compactModeBtn.addEventListener("click", () => {
+      compactMode = !compactMode;
+      localStorage.setItem("gmetrix_genai_compact", compactMode ? "1" : "0");
+      updateCompactModeUI();
+      renderQuestions();
+      showToast(compactMode ? "Đã bật chế độ Gọn (ưu tiên đáp án)" : "Đã chuyển về chế độ Đầy đủ");
+    });
+
+    // Mở / Đóng toàn bộ phần giải thích
     toggleAllExplainBtn.addEventListener("click", () => {
       allExplanationsOpen = !allExplanationsOpen;
       if (allExplanationsOpen) {
         toggleAllText.textContent = "Đóng giải thích";
       } else {
         expandedIds.clear();
-        toggleAllText.textContent = "Mở giải thích";
+        toggleAllText.textContent = "Giải thích";
       }
       renderQuestions();
+    });
+
+    // Nút cuộn lên đầu trang
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) {
+        scrollTopBtn.classList.remove("hidden");
+      } else {
+        scrollTopBtn.classList.add("hidden");
+      }
+    });
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      searchInput.focus();
+    });
+
+    // Phím tắt toàn cục: Esc xóa nhanh, Enter copy kết quả #1, Ctrl+K hoặc / focus, gõ trực tiếp tự focus ô tìm
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        clearAndFocusSearch();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === "Enter" && document.activeElement === searchInput && currentFiltered.length > 0) {
+        e.preventDefault();
+        const topItem = currentFiltered[0];
+        copyTextToClipboard(getCopyableText(topItem), `Đã copy nhanh đáp án #${topItem.id}!`);
+        return;
+      }
+
+      // Gõ trực tiếp chữ/số ở bất kỳ đâu trên trang -> tự động focus vào ô tìm kiếm
+      if (
+        document.activeElement !== searchInput &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        e.key.length === 1 &&
+        /[a-zA-Z0-9#]/.test(e.key)
+      ) {
+        searchInput.focus();
+      }
     });
 
     // Quản lý Dark Mode / Light Mode
@@ -1102,7 +1823,6 @@
       }
     }
 
-    // Khởi tạo giao diện theo tùy chọn lưu trước hoặc hệ thống
     const savedTheme = localStorage.getItem("gmetrix_genai_theme");
     if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
       applyTheme(true);
@@ -1116,8 +1836,11 @@
       localStorage.setItem("gmetrix_genai_theme", nextDark ? "dark" : "light");
     });
 
-    // Khởi chạy ban đầu (giữ danh sách ẩn, chỉ hiện khung tìm kiếm & hướng dẫn)
+    // Khởi chạy ban đầu
     window.addEventListener("DOMContentLoaded", () => {
+      updateCompactModeUI();
+      updatePinnedBadge();
+      updateFilterPillsUI();
       renderQuestions();
       searchInput.focus();
     });
