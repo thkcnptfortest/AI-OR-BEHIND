@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra Cứu Nhanh GMetrix — devbyThkc</title>
+  <!-- Tải Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cấu hình Tailwind Dark Mode & Font Inter -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Thanh cuộn mượt mà */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Highlight từ khóa tìm kiếm */
+    mark.hl {
+      background-color: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .dark mark.hl {
+      background-color: rgba(250, 204, 21, 0.32);
+      color: #fef08a;
+    }
+    /* Hiệu ứng xuất hiện nhẹ cho thẻ kết quả */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card-enter {
+      animation: fadeSlideUp 0.16s ease-out both;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Thanh Header & Khu vực tìm kiếm dính trên đầu -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 pt-2.5 pb-2.5 sm:pt-3 sm:pb-3">
+      <!-- Dòng 1: Thương hiệu + Các nút chế độ xem -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            id="brandHomeBtn"
+            type="button"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm sm:text-base shadow-sm flex-shrink-0 hover:opacity-90 transition"
+            title="Về màn hình chính (Esc)"
+          >
+            AI
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                Tra Cứu GMetrix
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800 flex-shrink-0">
+                devbyThkc
+              </span>
+            </div>
+            <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+              Generative AI Foundations • 35 câu chuẩn • Gõ trực tiếp mọi lúc để tra
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <!-- Nút Chế độ Gọn (Ưu tiên đáp án) -->
+          <button
+            id="compactModeBtn"
+            type="button"
+            class="px-2.5 py-1.5 sm:py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5"
+            title="Chế độ gọn: đưa đáp án lên đầu, thu gọn đề bài để liếc cực nhanh"
+          >
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span id="compactModeText">Chế độ gọn</span>
+          </button>
+
+          <!-- Nút Mở/Đóng tất cả giải thích -->
+          <button
+            id="toggleAllExplainBtn"
+            type="button"
+            class="hidden px-2.5 py-1.5 sm:py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition items-center gap-1.5"
+            title="Mở hoặc đóng toàn bộ phần giải thích chi tiết"
+          >
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="toggleAllText" class="hidden sm:inline">Giải thích</span>
+          </button>
+
+          <!-- Nút chuyển Dark/Light Mode -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+            aria-label="Chuyển chế độ Sáng / Tối"
+            title="Chuyển chế độ Sáng / Tối"
+          >
+            <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dòng 2: Ô tìm kiếm siêu tốc có tiền tố "45 —" + Dán nhanh + Nút Xóa -->
+      <div class="relative flex items-center gap-2">
+        <div
+          id="searchBoxWrapper"
+          class="relative flex-1 flex items-center rounded-2xl bg-slate-100 dark:bg-slate-800/90 border-2 border-indigo-500/40 focus-within:border-indigo-600 dark:focus-within:border-indigo-400 focus-within:bg-white dark:focus-within:bg-slate-900 transition shadow-inner overflow-hidden"
+        >
+          <!-- Nhãn tiền tố cố định 45 — -->
+          <div
+            id="prefixBadge"
+            class="pl-3 pr-2.5 py-2.5 sm:py-3 flex items-center gap-1.5 select-none border-r border-slate-200/90 dark:border-slate-700/90 bg-slate-200/60 dark:bg-slate-800 transition-colors"
+          >
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span class="font-mono font-extrabold text-sm sm:text-base text-indigo-700 dark:text-indigo-300 tracking-wider">
+              45—
+            </span>
+          </div>
+
+          <input
+            id="searchInput"
+            type="text"
+            autofocus
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="4 số ID (7214), số câu (c5) hoặc từ khóa..."
+            class="w-full px-3 py-2.5 sm:py-3 text-base sm:text-lg font-semibold bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none"
+          />
+
+          <!-- Nút Dán nhanh từ Clipboard (hiện khi ô trống) -->
+          <button
+            id="pasteSearchBtn"
+            type="button"
+            class="mr-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-700 bg-white/80 hover:bg-indigo-50 dark:bg-slate-700/70 dark:hover:bg-indigo-950/70 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-slate-600/70 transition flex items-center gap-1 flex-shrink-0"
+            title="Dán nhanh từ khóa hoặc mã ID từ Clipboard"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="hidden sm:inline">Dán</span>
+          </button>
+        </div>
+
+        <button
+          id="clearSearchBtn"
+          type="button"
+          class="px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl font-semibold text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/70 dark:text-rose-300 dark:border-rose-800/70 transition whitespace-nowrap flex items-center gap-1.5 shadow-sm"
+          title="Nhấn phím Esc bất kỳ lúc nào để xóa nhanh"
+        >
+          <span class="text-base leading-none font-bold">×</span>
+          <span class="hidden sm:inline">Xóa</span>
+          <kbd class="hidden md:inline-block px-1.5 py-0.5 text-[11px] font-mono bg-white dark:bg-slate-800 rounded border border-rose-200 dark:border-rose-700">Esc</kbd>
+        </button>
+      </div>
+
+      <!-- Dòng 3: Thanh lọc dạng câu hỏi nhanh + Trạng thái -->
+      <div class="mt-2.5 flex items-center justify-between gap-2">
+        <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Tất cả <span class="opacity-70 ml-0.5">(35)</span>
+          </button>
+          <button type="button" data-filter="choice" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Chọn đáp án
+          </button>
+          <button type="button" data-filter="yesno" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Đúng / Sai
+          </button>
+          <button type="button" data-filter="dragdrop" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Kéo – Thả
+          </button>
+          <button type="button" data-filter="hotspot" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Hot Spot
+          </button>
+          <button type="button" data-filter="noteV3" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            ★ Dự phòng
+          </button>
+          <button type="button" data-filter="pinned" id="pinnedFilterBtn" class="filter-pill hidden px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border">
+            Đã ghim <span id="pinnedCountBadge" class="ml-0.5 font-mono">(0)</span>
+          </button>
+        </div>
+
+        <!-- Trạng thái số lượng kết quả -->
+        <div id="statusBar" class="hidden items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 flex-shrink-0">
+          <span>
+            <strong id="resultCount" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">0</strong> câu
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+    <!-- Thông báo Toast khi Copy / Ghim -->
+    <div
+      id="toastNotification"
+      class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-200 bg-slate-900 dark:bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg font-medium text-sm flex items-center gap-2"
+    >
+      <svg class="w-4 h-4 text-emerald-400 dark:text-white flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Đã sao chép đáp án!</span>
+    </div>
+
+    <!-- Nút Cuộn lên đầu trang -->
+    <button
+      id="scrollTopBtn"
+      type="button"
+      class="fixed bottom-5 left-5 z-40 hidden p-2.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-md text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+      title="Lên đầu trang"
+      aria-label="Lên đầu trang"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
+
+    <!-- Bảng điều khiển tra cứu nhanh khi ô tìm kiếm trống & chưa chọn bộ lọc -->
+    <section id="idleGuideState" class="space-y-4">
+      <!-- Lịch sử tra gần đây (tự ẩn nếu chưa có) -->
+      <div id="recentHistoryBox" class="hidden p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Tra gần đây
+          </span>
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition"
+          >
+            Xóa lịch sử
+          </button>
+        </div>
+        <div id="recentHistoryList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Bảng chọn nhanh 35 mã ID (1 bấm ra ngay đáp án) -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              Chọn nhanh theo Mã ID (35 câu)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Bấm trực tiếp mã bên dưới hoặc gõ 4 số cuối / từ khóa bất kỳ trên bàn phím
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="sortIdGridBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition"
+              title="Đổi sắp xếp giữa Số câu (1→35) và Mã ID tăng dần"
+            >
+              Sắp xếp: <strong id="sortIdGridLabel">Câu 1→35</strong>
+            </button>
+            <button
+              id="browseAllBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm"
+            >
+              Xem tất cả 35 câu
+            </button>
+          </div>
+        </div>
+
+        <!-- Lưới nút mã ID siêu gọn -->
+        <div id="quickIdGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2"></div>
+
+        <!-- Chú thích màu sắc & phím tắt -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Chọn đáp án</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Đúng / Sai</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Kéo – Thả</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>Hot Spot</span>
+            <span class="inline-flex items-center gap-1"><span class="text-amber-500 font-bold">★</span>Có dự phòng</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-2">
+            <span><kbd class="px-1.5 py-0.5 font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">Enter</kbd> copy đáp án #1</span>
+            <span><kbd class="px-1.5 py-0.5 font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">Esc</kbd> xóa nhanh</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Danh sách kết quả -->
+    <div id="questionsContainer" class="hidden space-y-3.5"></div>
+
+    <!-- Trạng thái không tìm thấy -->
+    <div id="emptyState" class="hidden max-w-xl mx-auto mt-4 text-center py-10 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div class="w-11 h-11 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">Không tìm thấy câu hỏi phù hợp</h3>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+        Kiểm tra lại 4 số cuối Mã ID, bỏ bộ lọc đang chọn hoặc thử từ khóa ngắn hơn.
+      </p>
+      <button
+        id="resetEmptyBtn"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition"
+      >
+        Xóa tìm kiếm &amp; bộ lọc (Esc)
+      </button>
+    </div>
+  </main>
+
+  <!-- Chân trang với chữ ký thương hiệu devbyThkc -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-3.5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      <span>GMetrix Generative AI Foundations • Bộ dữ liệu chuẩn 35 câu</span>
+      <span class="font-medium">
+        Crafted by <strong class="font-mono font-bold text-indigo-600 dark:text-indigo-400">devbyThkc</strong>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ 35 CÂU HỎI (MÃ ID RÚT GỌN 4 CHỮ SỐ BỎ ĐẦU "45" CHUNG)
+    // =========================================================================
+    const QUESTIONS_DATA = [
+      {
+        id: "7214",
+        fullId: "457214",
+        num: 1,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Một công ty giải trí đang tìm cách sử dụng AI tạo sinh để phát triển các chiến dịch tiếp thị. Những yếu tố nào là những yếu tố cần cân nhắc khi lựa chọn công cụ AI cho các chiến dịch tiếp thị này? (Chọn hai)",
+        answers: ["Chi phí", "Dễ sử dụng"],
+        explanation: "[Đúng] Chi phí (ngân sách, phí bản quyền/token, ROI); [Đúng] Dễ sử dụng (giao diện thân thiện giúp đội ngũ tiếp thị triển khai nhanh); [Sai] Phân tích cạnh tranh (hoạt động nghiên cứu thị trường, không phải tiêu chí đánh giá công cụ AI); [Sai] Nhu cầu tiếp thị (bài toán kinh doanh xác định trước khi chọn công cụ)."
+      },
+      {
+        id: "8629",
+        fullId: "458629",
+        num: 2,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi câu lệnh AI tạo sinh sau đây, hãy chọn Yes nếu câu lệnh sử dụng kỹ thuật đảo ngược kết quả (reverse prompting) và No nếu không sử dụng kỹ thuật này.",
+        statements: [
+          { ans: "YES", text: "Tôi đang phỏng vấn ai đó cho vị trí thiết kế đồ họa. Tôi nên bắt đầu với ba câu hỏi phỏng vấn nào?" },
+          { ans: "YES", text: "Nếu tôi muốn cải thiện các cuộc họp nhóm của mình, bạn sẽ đưa ra những lời khuyên cụ thể nào?" },
+          { ans: "NO", text: "Hệ thống cơ sở dữ liệu nào sẽ tốt nhất để sử dụng cho dữ liệu yêu cầu một lượng lớn phân tích thống kê?" }
+        ],
+        explanation: "Reverse Prompting bắt đầu từ mục tiêu/tình huống cuối cùng và yêu cầu AI đi ngược lại để sinh câu hỏi đầu vào hoặc lời khuyên cụ thể. Câu 3 chỉ là câu hỏi tra cứu kỹ thuật trực tiếp nên là NO."
+      },
+      {
+        id: "7212",
+        fullId: "457212",
+        num: 3,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Danh mục nào sau đây khi được sử dụng để thu thập dữ liệu có thể tạo ra sự thiên lệch (hay thành kiến) trong đầu ra của AI tạo sinh? (Chọn hai)",
+        answers: ["Chủng tộc", "Giới tính"],
+        explanation: "[Đúng] Chủng tộc & Giới tính là hai thuộc tính nhân khẩu học nhạy cảm hàng đầu gây định kiến xã hội khi dữ liệu huấn luyện mất cân bằng; [Sai] Vị trí địa lý, Dữ liệu thống kê."
+      },
+      {
+        id: "7200",
+        fullId: "457200",
+        num: 4,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Với mỗi câu lệnh được sử dụng để cố gắng tạo nội dung bằng AI tạo sinh, hãy chỉ ra Yes nếu câu lệnh sẽ tạo ra nội dung, và No nếu nó không tạo ra nội dung.",
+        statements: [
+          { ans: "YES", text: "Soạn thảo một bản Chính sách cho phép sử dụng (AUP) cho một học khu." },
+          { ans: "YES", text: "Đưa ra một số lời khuyên về sơ yếu lý lịch và các thủ thuật khi tham gia phỏng vấn cho một vị trí trong học khu." },
+          { ans: "YES", text: "Viết một câu chuyện về việc khai trương một ngôi trường mới." },
+          { ans: "NO", text: "Cho tôi xem chính sách AUP chính xác từ một học khu." }
+        ],
+        explanation: "3 lệnh đầu yêu cầu AI soạn thảo/sáng tác nội dung mới (YES); lệnh 4 yêu cầu truy xuất nguyên văn tài liệu thực tế có sẵn (NO)."
+      },
+      {
+        id: "7177",
+        fullId: "457177",
+        num: 5,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi tuyên bố liên quan đến LLM (Mô hình ngôn ngữ lớn), hãy cho biết Yes nếu tuyên bố đó đúng và No nếu nó sai.",
+        statements: [
+          { ans: "YES", text: "LLM có thể tự động hóa các quy trình nội bộ lặp đi lặp lại." },
+          { ans: "YES", text: "LLM được đào tạo trên các bộ dữ liệu khổng lồ." },
+          { ans: "NO", text: "LLM hoàn toàn dựa trên thực tế." }
+        ],
+        explanation: "LLM tự động hóa tác vụ lặp lại tốt và học trên dữ liệu khổng lồ, nhưng hoạt động dựa trên xác suất nên có thể gặp ảo giác (hallucination), không hoàn toàn dựa trên thực tế."
+      },
+      {
+        id: "8633",
+        fullId: "458633",
+        num: 6,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những yếu tố nào trong Trí tuệ nhân tạo có thể khiến các mô hình AI khác nhau có mức độ thiên lệch (bias) khác nhau? (Chọn 2 yếu tố)",
+        answers: ["Tinh chỉnh (Fine-tuning)", "Kỹ thuật tiền xử lý dữ liệu (Preprocessing techniques)"],
+        explanation: "[Đúng] Tinh chỉnh (Fine-tuning/RLHF) và Kỹ thuật tiền xử lý dữ liệu (làm sạch, lọc, cân bằng mẫu) tạo ra sự khác biệt về độ thiên lệch giữa các mô hình; [Sai] Dữ liệu huấn luyện được chia sẻ (làm chúng giống nhau), Tokenization (bước tách từ thành mã)."
+      },
+      {
+        id: "7215",
+        fullId: "457215",
+        num: 7,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Câu lệnh nào sau đây là một ví dụ về kỹ thuật few-shot prompt cho nội dung tạo tờ rơi tiếp thị quảng cáo chăm sóc thú cưng?",
+        answers: ["Xây dựng tờ rơi tiếp thị cho doanh nghiệp chăm sóc thú cưng. Bao gồm các từ khóa \"groom to bloom\" và \"doggie waggie.\""],
+        explanation: "Có đầy đủ yêu cầu tạo tờ rơi kèm từ 2 ví dụ/từ khóa mẫu trở lên. Các lựa chọn khác là Zero-shot (không từ khóa), One-shot (1 từ khóa \"shine\"), hoặc thiếu mệnh lệnh tạo tờ rơi."
+      },
+      {
+        id: "8643",
+        fullId: "458643",
+        num: 8,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty công nghệ muốn xây dựng một mô hình AI bằng cách sử dụng dữ liệu từ trang web của nhà sản xuất. Một số dữ liệu đó có bản quyền. Cách thích hợp để kết hợp dữ liệu đó vào mô hình AI của họ là gì?",
+        answers: ["Công ty nên xin phép sử dụng dữ liệu."],
+        explanation: "Phải liên hệ xin cấp phép từ chủ sở hữu bản quyền trước khi dùng huấn luyện AI; tự ý sửa dữ liệu hay chỉ bảo mật nội bộ đều không hợp pháp hóa quyền sử dụng."
+      },
+      {
+        id: "8564",
+        fullId: "458564",
+        num: 9,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Câu lệnh AI tạo sinh nào là phù hợp nhất để biến một hình ảnh tĩnh thành video?",
+        answers: ["Tạo hoạt ảnh cho hình ảnh những ngọn núi từ trái sang phải."],
+        explanation: "Đúng tác vụ Image-to-Video: lấy đầu vào là 1 hình ảnh tĩnh và chỉ định chuyển động từ trái sang phải."
+      },
+      {
+        id: "7219",
+        fullId: "457219",
+        num: 10,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: true,
+        question: "Đối với mỗi nhận định liên quan đến Dữ liệu định danh cá nhân (PII) và quyền riêng tư dữ liệu trong AI tạo sinh, hãy chỉ ra Yes nếu nhận định đó là đúng và No nếu nhận định đó là sai.",
+        statements: [
+          { ans: "NO", text: "Che dấu dữ liệu tĩnh (Static data masks) thay đổi vĩnh viễn dữ liệu được sử dụng trong một mô hình AI." },
+          { ans: "YES", text: "Dữ liệu định danh cá nhân (PII) bị để lại trong AI tạo sinh có thể gây ra hành vi trộm cắp danh tính." },
+          { ans: "YES", text: "Mã hóa bằng token sử dụng tên giả để che giấu dữ liệu." }
+        ],
+        explanation: "Cập nhật chuẩn (No – Yes – Yes). Ghi chú: nếu lần trước bạn chưa bấm 3 YES thì chọn Yes – Yes – Yes."
+      },
+      {
+        id: "8567",
+        fullId: "458567",
+        num: 11,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi đặc điểm được liệt kê sau đây để xây dựng một câu lệnh AI tạo sinh nhằm tạo ra một hình đại diện đọc một kịch bản, hãy chỉ ra Yes nếu đặc điểm đó nên được liệt kê và No nếu không.",
+        statements: [
+          { ans: "YES", text: "Nhân vật nên được đồng bộ khẩu hình miệng với văn bản." },
+          { ans: "YES", text: "Nhân vật nên có cử chỉ theo kịch bản." },
+          { ans: "NO", text: "Nhân vật nên thể hiện cảm xúc đa dạng trong suốt video." }
+        ],
+        explanation: "Cần đồng bộ khẩu hình (lip-sync) và cử chỉ bám sát kịch bản; không nên yêu cầu cảm xúc đa dạng tùy tiện suốt video vì dễ lệch giọng điệu nội dung."
+      },
+      {
+        id: "7216",
+        fullId: "457216",
+        num: 12,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty cung cấp dịch vụ ăn uống đang soạn thảo một bản đề xuất kinh doanh và cần AI hỗ trợ viết một bản tóm tắt vận hành. Loại câu lệnh nào sẽ cho ra một dàn ý, xem lại dàn ý đó, và sau đó viết thành bản tóm tắt?",
+        answers: ["Chain-of-thought - Câu lệnh theo Tư duy chuỗi"],
+        explanation: "Câu lệnh dẫn dắt AI thực hiện chuỗi các bước tư duy tuần tự (lập dàn ý → xem lại → viết tóm tắt) thuộc mục 3.3 Define chain-of-thought prompting trên GMetrix."
+      },
+      {
+        id: "8653",
+        fullId: "458653",
+        num: 13,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những loại nội dung nào được tạo bằng AI tạo sinh có thể dẫn đến các hệ quả dân sự (bị kiện) hoặc hình sự (bị truy tố)? (Chọn hai)",
+        answers: ["Bắt nạt (Bullying)", "Rình rập/Theo dõi, quấy rối (Stalking)"],
+        explanation: "Bắt nạt qua mạng (Bullying) và Rình rập/quấy rối (Stalking) vi phạm pháp luật và dẫn đến kiện dân sự hoặc truy tố hình sự; Cảm xúc tiêu cực, Cô lập, Nói chuyện phiếm không phải hành vi bị truy tố."
+      },
+      {
+        id: "8518",
+        fullId: "458518",
+        num: 14,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Sử dụng phương pháp kéo và thả để ghép mỗi câu lệnh với sự biến đổi mà nó sẽ thực hiện đối với các nội dung được tạo ra bằng AI tạo sinh.",
+        pairs: [
+          { target: "Chỉnh sửa và hiệu đính tài liệu.", source: "Định dạng kết quả đầu ra theo Hướng dẫn Phong cách AP" },
+          { target: "Cung cấp hình ảnh trực quan hóa dữ liệu", source: "Hiển thị xu hướng dân số khu vực dưới dạng biểu đồ" },
+          { target: "Chuyển đổi nội dung thành một loại phương tiện truyền thông khác.", source: "Biến nội dung mô tả cảnh bãi biển thành một bức ảnh." }
+        ],
+        explanation: "Phong cách AP là chuẩn hiệu đính văn bản; biểu đồ là trực quan hóa dữ liệu; mô tả văn bản thành bức ảnh là chuyển đổi loại phương tiện truyền thông."
+      },
+      {
+        id: "8565",
+        fullId: "458565",
+        num: 15,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Sử dụng kéo và thả, khớp từng câu lệnh AI tạo sinh với vai trò của nó trong việc tạo hoặc chuyển đổi video.",
+        pairs: [
+          { target: "Nội suy giữa các hình ảnh.", source: "Tạo video chuyển đổi hình ảnh mặt trời mọc thành hình ảnh hoàng hôn." },
+          { target: "Tạo video từ lời nhắc.", source: "Tạo video cho thấy bãi biển và bầu trời đầy nắng với những đám mây nhẹ." },
+          { target: "Xóa đối tượng khỏi video.", source: "Xóa người lướt sóng khỏi video hiện có." }
+        ],
+        explanation: "Chuyển đổi mượt giữa 2 ảnh là nội suy khung hình; tạo video từ mô tả chữ là tạo video từ lời nhắc; xóa người lướt sóng là xóa đối tượng khỏi video."
+      },
+      {
+        id: "8594",
+        fullId: "458594",
+        num: 16,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi câu dưới đây liên quan đến các giả định khi lấy nội dung từ đầu vào cho AI tạo sinh, hãy cho biết Có nếu câu đó đúng và Không nếu câu đó sai.",
+        statements: [
+          { ans: "YES", text: "Thêm ngữ cảnh vào lời nhắc AI sẽ giúp tạo ra đầu ra tốt hơn." },
+          { ans: "NO", text: "Có thể chắc chắn rằng một công cụ AI sẽ biết bạn đang nói về điều gì." },
+          { ans: "NO", text: "Việc gán cho một câu lệnh AI một nhân cách không ảnh hưởng đến đầu ra." }
+        ],
+        explanation: "Thêm ngữ cảnh giúp kết quả tốt hơn (YES); AI không thể tự đọc suy nghĩ nếu thiếu ngữ cảnh (NO); gán nhân cách/vai trò ảnh hưởng rất lớn tới giọng điệu và chuyên môn đầu ra (NO)."
+      },
+      {
+        id: "8618",
+        fullId: "458618",
+        num: 17,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một đội ngũ nhân viên bán hàng muốn sử dụng AI tạo sinh để gửi email cập nhật các sản phẩm mới cho khách hàng của mình. Đội ngũ bán hàng có thể sử dụng những gì trong phạm vi của một công cụ AI để đảm bảo mỗi khách hàng sẽ nhận được một email được cá nhân hóa cho riêng mình nhưng có cùng chủ đề nội dung giống nhau?",
+        answers: ["Một biểu mẫu."],
+        explanation: "Sử dụng biểu mẫu (template) trong công cụ AI giúp cố định chủ đề và bố cục email nhưng vẫn cá nhân hóa nội dung cho từng khách hàng."
+      },
+      {
+        id: "8648",
+        fullId: "458648",
+        num: 18,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "AI tạo sinh giúp con người giao tiếp hiệu quả hơn giữa các ngôn ngữ khác nhau bằng cách nào? (Chọn hai)",
+        answers: ["Dịch ngôn ngữ theo thời gian thực", "Cung cấp các bài học để học ngôn ngữ"],
+        explanation: "Dịch thời gian thực xóa rào cản giao tiếp tức thì và cung cấp bài học ngôn ngữ giúp người dùng học ngoại ngữ hiệu quả."
+      },
+      {
+        id: "8649",
+        fullId: "458649",
+        num: 19,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty nghiên cứu khoa học muốn đảm bảo rằng dữ liệu của mình không bị rò rỉ ra các mô hình AI công khai. Vậy công ty nên làm gì?",
+        answers: ["Thiết lập quy định nội bộ cấm chia sẻ dữ liệu với các mô hình AI công khai."],
+        explanation: "Quy định nội bộ cấm đưa dữ liệu nghiên cứu độc quyền lên AI công khai là biện pháp ngăn rò rỉ trực tiếp và thực tế nhất (ẩn danh không bảo vệ được công thức/số liệu nghiên cứu)."
+      },
+      {
+        id: "8631",
+        fullId: "458631",
+        num: 20,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Với mỗi phương pháp được sử dụng để kiểm tra độ chính xác của kết quả do Trí tuệ nhân tạo sinh ra, hãy chọn \"Có\" (Yes) nếu phương pháp đó có thể dùng để xác minh dữ liệu số, và chọn \"Không\" (No) nếu không thể dùng.",
+        statements: [
+          { ans: "YES", text: "Sử dụng công cụ phân tích thống kê để xác minh dữ liệu." },
+          { ans: "YES", text: "Đối chiếu chéo dữ liệu." },
+          { ans: "NO", text: "Yêu cầu công cụ AI tự kiểm tra độ chính xác của các con số." }
+        ],
+        explanation: "Dùng công cụ thống kê và đối chiếu chéo với nguồn uy tín là cách xác minh chuẩn; không thể để AI tự kiểm tra chính nó vì dễ lặp lại lỗi sai hoặc ảo giác."
+      },
+      {
+        id: "7185",
+        fullId: "457185",
+        num: 21,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Sử dụng kéo và thả, khớp từng lời nhắc ban đầu với loại mà nó đại diện.",
+        pairs: [
+          { target: "Viết mã sẽ tạo ra một số ngẫu nhiên.", source: "Zero-shot" },
+          { target: "Viết mã sẽ tạo ra một số ngẫu nhiên từ 1 đến 10.", source: "One-shot" },
+          { target: "Viết mã sẽ tạo ra một số ngẫu nhiên giữa hai số ngẫu nhiên được tạo trước đó.", source: "Few-shot" }
+        ],
+        explanation: "Zero-shot không có ví dụ/ràng buộc; One-shot có 1 phạm vi mẫu (từ 1 đến 10); Few-shot dựa trên nhiều kết quả mẫu trước đó (2 số ngẫu nhiên đã tạo)."
+      },
+      {
+        id: "7188",
+        fullId: "457188",
+        num: 22,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những tình huống nào là ví dụ về mô hình AI tạo sinh thực hiện các nhiệm vụ cho con người trong các ứng dụng độc lập? (Chọn hai)",
+        answers: ["Gửi lời nhắc cho ai đó dựa trên lịch cá nhân trong Outlook.", "Nhận được câu trả lời cho câu hỏi nghiên cứu bằng cách sử dụng Siri."],
+        explanation: "Outlook và Siri là các ứng dụng độc lập thực hiện tác vụ hỗ trợ giao tiếp/tra cứu bằng AI tạo sinh; dự báo nhân sự và kê đơn thuốc thuộc hệ thống phân tích/chẩn đoán chuyên biệt."
+      },
+      {
+        id: "8632",
+        fullId: "458632",
+        num: 23,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Đối với mỗi tuyên bố liên quan đến AI và tác động của AI tạo sinh đối với thị trường việc làm, hãy cho biết Yes nếu tuyên bố đó đúng và No nếu sai.",
+        statements: [
+          { ans: "YES", text: "Có nỗi sợ rằng AI sẽ tiếp quản việc làm và nhân loại." },
+          { ans: "YES", text: "AI có thể đóng vai trò như một công cụ tạo việc làm." },
+          { ans: "NO", text: "Mọi công việc cuối cùng sẽ được điều hành bởi AI." }
+        ],
+        explanation: "Nỗi sợ mất việc là có thật (YES), AI cũng tạo ra nhiều nghề nghiệp mới (YES), nhưng không thể thay thế toàn bộ mọi công việc của con người (NO)."
+      },
+      {
+        id: "8517",
+        fullId: "458517",
+        num: 24,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Bạn có một kết quả đầu ra của AI tạo sinh về số lượng cây ở mỗi lục địa được trả về ở dạng đoạn văn. Câu lệnh nào sẽ tóm tắt dữ liệu để làm cho nó dễ đọc hơn? (Chọn hai)",
+        answers: ["Hiển thị số lượng cây trên mỗi lục địa ở định dạng biểu đồ.", "Hiển thị số lượng cây trên mỗi lục địa ở định dạng bảng."],
+        explanation: "Với dữ liệu định lượng (số lượng cây theo từng lục địa), 2 định dạng tóm tắt và trình bày dễ đọc nhất trên GMetrix là Biểu đồ và Bảng."
+      },
+      {
+        id: "7179",
+        fullId: "457179",
+        num: 25,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: true,
+        question: "Đối với mỗi tuyên bố sau đây về cách các mô hình hình ảnh được đào tạo trong AI tạo sinh, hãy cho biết Yes nếu câu lệnh đó đúng và No nếu nó sai.",
+        statements: [
+          { ans: "YES", text: "Các mô hình hình ảnh được đào tạo trên các cặp văn bản-hình ảnh có thể được gắn thẻ thủ công." },
+          { ans: "NO", text: "Các mô hình hình ảnh được đào tạo trên các cặp văn bản-hình ảnh có thể được gắn thẻ tự động bằng cách sử dụng máy học." },
+          { ans: "NO", text: "Các mô hình hình ảnh được đào tạo chỉ bằng cách sử dụng bộ dữ liệu lớn của các hình ảnh khác để tìm hiểu các quy tắc." }
+        ],
+        explanation: "Cập nhật chuẩn (Yes – No – No). Ghi chú: phương án dự phòng duy nhất nếu lệch là No – Yes – No."
+      },
+      {
+        id: "8646",
+        fullId: "458646",
+        num: 26,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Một số hệ quả pháp lý khi sử dụng nội dung được tạo ra bởi AI tạo sinh một cách không phù hợp là gì? (Chọn hai)",
+        answers: ["Vi phạm bản quyền.", "Khiếu nại về tội xúc phạm danh dự."],
+        explanation: "Dùng nội dung AI sao chép tác phẩm gốc gây Vi phạm bản quyền; phát tán thông tin sai lệch bôi nhọ người khác dẫn tới Khiếu nại xúc phạm danh dự (defamation)."
+      },
+      {
+        id: "7213",
+        fullId: "457213",
+        num: 27,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Dùng kỹ thuật kéo thả và ghép nối, hãy ghép mỗi vấn đề đầu ra của AI tạo sinh với một đặc điểm của vấn đề đó.",
+        pairs: [
+          { target: "Đầu ra có lợi cho những người có địa vị kinh tế xã hội nhất định.", source: "Thiên lệch (Bias)" },
+          { target: "Đầu ra trình bày thông tin sai lệch là thực tế.", source: "Thông tin sai lệch (Misinformation)" },
+          { target: "Đầu ra không dựa trên dữ liệu đào tạo hoặc kiến thức tương tự.", source: "Ảo giác (Hallucination)" }
+        ],
+        explanation: "Ưu ái nhóm kinh tế xã hội là Thiên lệch; trình bày thông tin sai như thật là Thông tin sai lệch; bịa đặt không có trong dữ liệu đào tạo là Ảo giác."
+      },
+      {
+        id: "7025",
+        fullId: "457025",
+        num: 28,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một công ty tiếp thị chưa quen với AI và đang tìm hiểu về các loại AI khác nhau. Đầu ra nào là kết quả của AI tạo sinh?",
+        answers: ["Một ngôi nhà được thêm vào một bức ảnh sau khi được mô tả."],
+        explanation: "Vẽ thêm ngôi nhà vào ảnh từ mô tả là tạo sinh nội dung hình ảnh mới; dự báo nhân sự, phát hiện bất thường và phân loại cảm xúc thuộc AI phân tích/dự đoán."
+      },
+      {
+        id: "8562",
+        fullId: "458562",
+        num: 29,
+        category: "dragdrop",
+        typeLabel: "Kéo – Thả (Ghép cặp)",
+        noteV3: false,
+        question: "Một nhà xuất bản tạp chí ngoài trời đang tìm cách sử dụng AI tạo sinh để giúp tạo ra hình ảnh nền cho nội dung. Sử dụng phương pháp kéo và thả, hãy ghép mỗi câu lệnh với mục đích của nó.",
+        pairs: [
+          { target: "Tạo ra một hình ảnh cho một mục đích cụ thể.", source: "Hiện một bức ảnh về hai căn nhà gỗ trên núi." },
+          { target: "Một ý tưởng nghệ thuật.", source: "Yêu cầu một bức tranh màu nước về một người phụ nữ và con chó của cô ấy." },
+          { target: "Chuyển đổi một hình ảnh.", source: "Hãy thể hiện bức ảnh này như thể đó là vào buổi chiều muộn." }
+        ],
+        explanation: "Hai căn nhà gỗ trên núi dùng làm ảnh nền cho tạp chí ngoài trời (mục đích cụ thể); tranh màu nước là ý tưởng nghệ thuật; biến đổi ảnh sang buổi chiều muộn là chuyển đổi hình ảnh."
+      },
+      {
+        id: "8354",
+        fullId: "458354",
+        num: 30,
+        category: "hotspot",
+        typeLabel: "Hot Spot (Chọn vùng ảnh)",
+        noteV3: false,
+        question: "Phần nào của hình ảnh do AI tạo ra dưới đây cho thấy sự không nhất quán trong kết quả đầu ra của AI tạo sinh?",
+        hotspotText: "Bấm chọn trực tiếp vào khu vực hai chiếc đồng hồ treo tường.",
+        explanation: "Hai đồng hồ treo cạnh nhau trong cùng một phòng văn phòng nhưng chỉ hai giờ khác hẳn nhau, kích thước lệch và chữ số mặt đồng hồ bị mờ/méo."
+      },
+      {
+        id: "7201",
+        fullId: "457201",
+        num: 31,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một lập trình viên đã có kinh nghiệm đang học Python và muốn biết cách sử dụng nó để tạo ra một số ngẫu nhiên. Câu lệnh nào sẽ hiển thị mã mà họ muốn xem?",
+        answers: ["Viết mã Python tạo ra một số ngẫu nhiên."],
+        explanation: "Khớp chính xác yêu cầu đề bài (ra lệnh viết mã, chỉ định ngôn ngữ Python, tạo số ngẫu nhiên chung mà không tự ý thêm ràng buộc thừa \"từ 1 đến 10\")."
+      },
+      {
+        id: "7218",
+        fullId: "457218",
+        num: 32,
+        category: "yesno",
+        typeLabel: "Đúng / Sai (Yes / No)",
+        noteV3: false,
+        question: "Một công ty kinh doanh đồ trượt tuyết đang tìm hiểu cách sử dụng AI tạo sinh muốn biết các yêu cầu cụ thể để tạo ra đầu ra từ AI. Đối với mỗi tiêu chí liên quan đến khả năng tạo ra kết quả đầu ra một cách nhanh chóng, hãy chỉ ra Yes nếu tiêu chí đó đúng và No nếu tiêu chí đó sai.",
+        statements: [
+          { ans: "YES", text: "Internet tốc độ cao" },
+          { ans: "YES", text: "GPU cao cấp" },
+          { ans: "NO", text: "Một lượng nhỏ dữ liệu" }
+        ],
+        explanation: "Internet tốc độ cao và GPU cao cấp giúp AI xử lý và trả kết quả nhanh; AI tạo sinh cần lượng dữ liệu lớn chứ không phải một lượng nhỏ dữ liệu."
+      },
+      {
+        id: "7183",
+        fullId: "457183",
+        num: 33,
+        category: "choice",
+        typeLabel: "Chọn 1 đáp án",
+        noteV3: false,
+        question: "Một chuyên gia tiếp thị đang tham dự một hội nghị quốc tế và muốn gọi một ly latte nhưng không nói được ngôn ngữ bản địa ở đó. Người đó gõ \"Một Mocha Latte, làm ơn.\" và cho nhân viên pha chế xem kết quả \"Einen Mokka Latte, bitte.\" Loại AI nào đang được sử dụng?",
+        answers: ["Chuyển văn bản thành văn bản."],
+        explanation: "Đầu vào là gõ chữ (văn bản) và đầu ra là dòng chữ tiếng Đức hiển thị trên màn hình (văn bản) nên là Text-to-Text."
+      },
+      {
+        id: "8657",
+        fullId: "458657",
+        num: 34,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Những đặc điểm nào của dữ liệu có thể khiến mô hình AI tạo sinh bị thiên lệch (bias)? (Chọn 2)",
+        answers: ["Quốc tịch", "Độ tuổi"],
+        explanation: "Quốc tịch và Độ tuổi là hai thuộc tính nhân khẩu học nhạy cảm dễ gây thiên lệch văn hóa, vùng miền hoặc thế hệ trong mô hình AI."
+      },
+      {
+        id: "8628",
+        fullId: "458628",
+        num: 35,
+        category: "choice",
+        typeLabel: "Chọn 2 đáp án",
+        noteV3: false,
+        question: "Một trợ lý nghiên cứu đang thực hiện một số nghiên cứu lịch sử bằng cách sử dụng Trí tuệ nhân tạo tạo sinh (Generative AI). Trợ lý này có thể làm gì để kiểm chứng thông tin được trình bày trong kết quả đầu ra của AI? (Chọn 2 cách)",
+        answers: ["Hỏi ý kiến của chuyên gia về chủ đề đó.", "Đối chiếu chéo kết quả đầu ra."],
+        explanation: "Tham vấn nhà sử học/chuyên gia và đối chiếu chéo với tài liệu gốc uy tín là hai cách xác thực chuẩn; chạy lại prompt hoặc tin tưởng tuyệt đối AI đều sai."
+      }
+    ];
+
+    // =========================================================================
+    // 2. HÀM CHUẨN HÓA TIẾNG VIỆT KHÔNG DẤU, HIGHLIGHT & LẬP CHỈ MỤC SIÊU TỐC
+    // =========================================================================
+    function removeVietnameseTones(str) {
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Highlight từ khóa không phân biệt dấu tiếng Việt, giữ nguyên chữ gốc
+    function highlightText(text, tokens) {
+      const nfcText = String(text).normalize("NFC");
+      const safe = escapeHtml(nfcText);
+      if (!tokens || tokens.length === 0) return safe;
+
+      // Xây ánh xạ từng ký tự của chuỗi gốc -> chuỗi không dấu (chữ thường)
+      const chars = Array.from(nfcText);
+      const normChars = chars.map((ch) =>
+        ch
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "d")
+          .toLowerCase()
+      );
+      const normStr = normChars.join("");
+      const mask = new Array(chars.length).fill(false);
+
+      tokens.forEach((tk) => {
+        if (!tk || tk.length < 2) return;
+        let idx = normStr.indexOf(tk);
+        while (idx !== -1) {
+          for (let i = idx; i < idx + tk.length && i < mask.length; i++) {
+            mask[i] = true;
+          }
+          idx = normStr.indexOf(tk, idx + tk.length);
+        }
+      });
+
+      let out = "";
+      let inMark = false;
+      for (let i = 0; i < chars.length; i++) {
+        if (mask[i] && !inMark) {
+          out += '<mark class="hl">';
+          inMark = true;
+        } else if (!mask[i] && inMark) {
+          out += "</mark>";
+          inMark = false;
+        }
+        out += escapeHtml(chars[i]);
+      }
+      if (inMark) out += "</mark>";
+      return out;
+    }
+
+    // Tiền xử lý chuỗi tìm kiếm (hỗ trợ 4 số rút gọn, 6 số 45xxxx, số câu c1/cau 1, tiếng Việt không dấu)
+    const INDEXED_QUESTIONS = QUESTIONS_DATA.map((q) => {
+      let answerParts = [];
+      if (q.answers) answerParts.push(...q.answers);
+      if (q.statements) answerParts.push(...q.statements.map((s) => `${s.ans} ${s.text}`));
+      if (q.pairs) answerParts.push(...q.pairs.map((p) => `${p.target} ${p.source}`));
+      if (q.hotspotText) answerParts.push(q.hotspotText);
+
+      const rawCombined = `${q.id} ${q.fullId} cau ${q.num} c${q.num} ${q.typeLabel} ${q.question} ${answerParts.join(" ")} ${q.explanation}`;
+      return {
+        ...q,
+        searchNorm: removeVietnameseTones(rawCombined),
+        searchRaw: rawCombined.toLowerCase(),
+      };
+    });
+
+    // =========================================================================
+    // 3. QUẢN LÝ TRẠNG THÁI, LƯU TRỮ CỤC BỘ & PHẦN TỬ DOM
+    // =========================================================================
+    let allExplanationsOpen = false;
+    let activeFilter = null; // null = chế độ màn hình nhanh; "all" | "choice" | "yesno" | "dragdrop" | "hotspot" | "noteV3" | "pinned"
+    let compactMode = localStorage.getItem("gmetrix_genai_compact") === "1";
+    let sortGridById = localStorage.getItem("gmetrix_genai_sort_id") === "1";
+    let currentFiltered = [];
+
+    const expandedIds = new Set();
+    const expandedQuestionStems = new Set();
+
+    function loadJsonSet(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const pinnedIds = new Set(loadJsonSet("gmetrix_genai_pinned"));
+    let recentIds = loadJsonSet("gmetrix_genai_recent");
+
+    const searchInput = document.getElementById("searchInput");
+    const searchBoxWrapper = document.getElementById("searchBoxWrapper");
+    const prefixBadge = document.getElementById("prefixBadge");
+    const pasteSearchBtn = document.getElementById("pasteSearchBtn");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const resetEmptyBtn = document.getElementById("resetEmptyBtn");
+    const brandHomeBtn = document.getElementById("brandHomeBtn");
+    const statusBar = document.getElementById("statusBar");
+    const idleGuideState = document.getElementById("idleGuideState");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
+    const toggleAllExplainBtn = document.getElementById("toggleAllExplainBtn");
+    const toggleAllText = document.getElementById("toggleAllText");
+    const compactModeBtn = document.getElementById("compactModeBtn");
+    const compactModeText = document.getElementById("compactModeText");
+    const quickIdGrid = document.getElementById("quickIdGrid");
+    const sortIdGridBtn = document.getElementById("sortIdGridBtn");
+    const sortIdGridLabel = document.getElementById("sortIdGridLabel");
+    const browseAllBtn = document.getElementById("browseAllBtn");
+    const recentHistoryBox = document.getElementById("recentHistoryBox");
+    const recentHistoryList = document.getElementById("recentHistoryList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const pinnedFilterBtn = document.getElementById("pinnedFilterBtn");
+    const pinnedCountBadge = document.getElementById("pinnedCountBadge");
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+    function savePinned() {
+      localStorage.setItem("gmetrix_genai_pinned", JSON.stringify([...pinnedIds]));
+      updatePinnedBadge();
+    }
+
+    function recordRecent(id) {
+      recentIds = [id, ...recentIds.filter((x) => x !== id)].slice(0, 8);
+      localStorage.setItem("gmetrix_genai_recent", JSON.stringify(recentIds));
+      renderRecentHistory();
+    }
+
+    function updatePinnedBadge() {
+      const count = pinnedIds.size;
+      pinnedCountBadge.textContent = `(${count})`;
+      if (count > 0 || activeFilter === "pinned") {
+        pinnedFilterBtn.classList.remove("hidden");
+      } else {
+        pinnedFilterBtn.classList.add("hidden");
+      }
+    }
+
+    function updateCompactModeUI() {
+      if (compactMode) {
+        compactModeBtn.classList.add(
+          "bg-emerald-50",
+          "border-emerald-300",
+          "text-emerald-700",
+          "dark:bg-emerald-950/70",
+          "dark:border-emerald-700",
+          "dark:text-emerald-300"
+        );
+        compactModeBtn.classList.remove(
+          "bg-slate-100",
+          "border-slate-200",
+          "text-slate-700",
+          "dark:bg-slate-800",
+          "dark:border-slate-700",
+          "dark:text-slate-200"
+        );
+        compactModeText.textContent = "Đang gọn";
+      } else {
+        compactModeBtn.classList.remove(
+          "bg-emerald-50",
+          "border-emerald-300",
+          "text-emerald-700",
+          "dark:bg-emerald-950/70",
+          "dark:border-emerald-700",
+          "dark:text-emerald-300"
+        );
+        compactModeBtn.classList.add(
+          "bg-slate-100",
+          "border-slate-200",
+          "text-slate-700",
+          "dark:bg-slate-800",
+          "dark:border-slate-700",
+          "dark:text-slate-200"
+        );
+        compactModeText.textContent = "Chế độ gọn";
+      }
+    }
+
+    function updateFilterPillsUI() {
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        const f = pill.getAttribute("data-filter");
+        const isActive = activeFilter === f;
+        if (isActive) {
+          pill.className =
+            "filter-pill px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition border bg-indigo-600 text-white border-indigo-600 shadow-sm";
+        } else {
+          pill.className =
+            "filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition border bg-slate-100 hover:bg-slate-200/80 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700";
+        }
+        if (f === "pinned" && pinnedIds.size === 0 && !isActive) {
+          pill.classList.add("hidden");
+        }
+      });
+    }
+
+    // Tạo nội dung plain-text để Copy nhanh
+    function getCopyableText(q) {
+      let header = `[#${q.id} | Câu ${q.num}] `;
+      if (q.category === "choice") {
+        return header + q.answers.map((a) => `✓ ${a}`).join(" | ");
+      }
+      if (q.category === "yesno") {
+        return header + q.statements.map((s) => `[${s.ans}] ${s.text}`).join(" ; ");
+      }
+      if (q.category === "dragdrop") {
+        return header + q.pairs.map((p) => `${p.target} ◄— ${p.source}`).join(" | ");
+      }
+      if (q.category === "hotspot") {
+        return header + q.hotspotText;
+      }
+      return header;
+    }
+
+    // Hiển thị thông báo Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastNotification");
+      const toastMsg = document.getElementById("toastMessage");
+      toastMsg.textContent = msg;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 1700);
+    }
+
+    // Sao chép vào clipboard
+    function copyTextToClipboard(text, toastLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(toastLabel))
+          .catch(() => fallbackCopy(text, toastLabel));
+      } else {
+        fallbackCopy(text, toastLabel);
+      }
+    }
+
+    function fallbackCopy(text, toastLabel) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(toastLabel);
+      } catch {
+        showToast("Không thể sao chép tự động.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Màu chấm phân loại cho lưới ID nhanh
+    function getCategoryDotClass(cat) {
+      if (cat === "choice") return "bg-emerald-500";
+      if (cat === "yesno") return "bg-indigo-500";
+      if (cat === "dragdrop") return "bg-sky-500";
+      if (cat === "hotspot") return "bg-purple-500";
+      return "bg-slate-400";
+    }
+
+    function getCategoryBadgeClass(cat) {
+      if (cat === "choice")
+        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70";
+      if (cat === "yesno")
+        return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/70";
+      if (cat === "dragdrop")
+        return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70";
+      if (cat === "hotspot")
+        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70";
+      return "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700";
+    }
+
+    // Render lịch sử tra gần đây
+    function renderRecentHistory() {
+      if (recentIds.length === 0) {
+        recentHistoryBox.classList.add("hidden");
+        return;
+      }
+      recentHistoryBox.classList.remove("hidden");
+      recentHistoryList.innerHTML = recentIds
+        .map((id) => {
+          const q = QUESTIONS_DATA.find((x) => x.id === id);
+          if (!q) return "";
+          return `
+            <button
+              type="button"
+              data-jump-id="${q.id}"
+              class="jump-id-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:text-slate-200 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-slate-700 transition"
+              title="Câu ${q.num}: ${escapeHtml(q.question.slice(0, 60))}..."
+            >
+              <span class="w-1.5 h-1.5 rounded-full ${getCategoryDotClass(q.category)}"></span>
+              <span class="font-mono font-bold">#${q.id}</span>
+              <span class="text-[11px] opacity-65">C${q.num}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      recentHistoryList.querySelectorAll(".jump-id-btn").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToId(btn.getAttribute("data-jump-id")));
+      });
+    }
+
+    // Render lưới 35 mã ID chọn nhanh
+    function renderQuickIdGrid() {
+      sortIdGridLabel.textContent = sortGridById ? "Mã ID ↑" : "Câu 1→35";
+      const list = [...QUESTIONS_DATA].sort((a, b) =>
+        sortGridById ? Number(a.id) - Number(b.id) : a.num - b.num
+      );
+
+      quickIdGrid.innerHTML = list
+        .map((q) => {
+          const isPinned = pinnedIds.has(q.id);
+          return `
+            <button
+              type="button"
+              data-jump-id="${q.id}"
+              class="jump-id-btn group relative flex items-center justify-between px-2.5 py-2 rounded-xl border text-left transition ${
+                q.noteV3
+                  ? "bg-amber-50/70 hover:bg-amber-100/80 border-amber-200 dark:bg-amber-950/30 dark:hover:bg-amber-950/60 dark:border-amber-800/70"
+                  : "bg-slate-50/80 hover:bg-indigo-50 border-slate-200/80 hover:border-indigo-300 dark:bg-slate-800/70 dark:hover:bg-indigo-950/60 dark:border-slate-700/80 dark:hover:border-indigo-700"
+              }"
+              title="Câu ${q.num} (${q.fullId}) — ${q.typeLabel}"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full flex-shrink-0 ${getCategoryDotClass(q.category)}"></span>
+                <span class="font-mono font-extrabold text-xs sm:text-sm text-slate-800 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300">
+                  ${q.id}
+                </span>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 flex items-center gap-0.5">
+                ${q.noteV3 ? '<span class="text-amber-500">★</span>' : ""}
+                ${isPinned ? '<span class="text-indigo-500">●</span>' : ""}
+                C${q.num}
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      quickIdGrid.querySelectorAll(".jump-id-btn").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToId(btn.getAttribute("data-jump-id")));
+      });
+    }
+
+    function jumpToId(id) {
+      activeFilter = null;
+      updateFilterPillsUI();
+      searchInput.value = id;
+      recordRecent(id);
+      renderQuestions();
+      searchInput.focus();
+      searchInput.select();
+    }
+
+    // Dải mẫu nhanh Y · Y · N cho câu Đúng/Sai (liếc 0.2s thấy ngay trình tự)
+    function renderYesNoPatternPills(q) {
+      if (q.category !== "yesno" || !q.statements) return "";
+      const pills = q.statements
+        .map((st) => {
+          const isYes = st.ans === "YES";
+          return `<span class="px-1.5 py-0.5 rounded font-mono text-[11px] font-extrabold ${
+            isYes
+              ? "bg-emerald-600 text-white"
+              : "bg-rose-600 text-white"
+          }">${isYes ? "Y" : "N"}</span>`;
+        })
+        .join('<span class="text-slate-300 dark:text-slate-600 font-bold">·</span>');
+
+      return `
+        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Thứ tự đáp án nhanh: ${q.statements.map((s) => s.ans).join(" - ")}">
+          ${pills}
+        </div>
+      `;
+    }
+
+    // Render phần khối đáp án trực quan theo từng dạng bài
+    function renderAnswerBlock(q, hlTokens) {
+      if (q.category === "choice") {
+        return `
+          <div class="space-y-2">
+            ${q.answers
+              .map(
+                (ans) => `
+              <div
+                data-copy-single="${escapeHtml(ans)}"
+                class="copy-single-item cursor-pointer group flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/80 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/70 border border-emerald-200/90 dark:border-emerald-800/80 transition"
+                title="Bấm để sao chép riêng đáp án này"
+              >
+                <span class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">✓</span>
+                <span class="flex-1 text-sm sm:text-base font-bold text-emerald-950 dark:text-emerald-100 leading-snug">${highlightText(ans, hlTokens)}</span>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (q.category === "yesno") {
+        return `
+          <div class="space-y-1.5">
+            ${q.statements
+              .map((st, idx) => {
+                const isYes = st.ans === "YES";
+                return `
+                <div class="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border ${
+                  isYes
+                    ? "bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60"
+                    : "bg-rose-50/85 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60"
+                }">
+                  <span class="flex-shrink-0 w-14 text-center py-1 rounded-lg font-mono font-extrabold text-xs tracking-wide shadow-sm ${
+                    isYes ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+                  }">
+                    ${st.ans}
+                  </span>
+                  <span class="flex-1 text-sm sm:text-[15px] font-semibold leading-snug pt-0.5 ${
+                    isYes ? "text-emerald-950 dark:text-emerald-100" : "text-rose-950 dark:text-rose-100"
+                  }">
+                    <span class="font-mono text-xs opacity-50 mr-1">${idx + 1}.</span>${highlightText(st.text, hlTokens)}
+                  </span>
+                </div>
+              `;
+              })
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (q.category === "dragdrop") {
+        return `
+          <div class="space-y-2">
+            ${q.pairs
+              .map(
+                (pair, idx) => `
+              <div class="p-2.5 sm:p-3 rounded-xl bg-sky-50/85 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/60 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                <div class="flex-1 text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider font-extrabold bg-sky-100 dark:bg-sky-900/80 text-sky-700 dark:text-sky-300 mr-1.5">Ô ${idx + 1}</span>
+                  ${highlightText(pair.target, hlTokens)}
+                </div>
+                <div class="flex-shrink-0 font-mono font-extrabold text-sky-600 dark:text-sky-400 text-sm px-0.5 select-none">
+                  ◄—
+                </div>
+                <div class="flex-1 text-sm sm:text-[15px] font-bold text-emerald-800 dark:text-emerald-200 bg-white/90 dark:bg-slate-900/80 px-3 py-1.5 rounded-lg border border-emerald-200/80 dark:border-emerald-800/70 leading-snug">
+                  <span class="inline-block text-[10px] uppercase tracking-wider font-extrabold text-emerald-600 dark:text-emerald-400 mr-1">[Kéo]</span>
+                  ${highlightText(pair.source, hlTokens)}
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (q.category === "hotspot") {
+        return `
+          <div class="flex items-start gap-2.5 p-3 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/70">
+            <span class="mt-0.5 flex-shrink-0 px-2 py-0.5 rounded-lg bg-purple-600 text-white font-bold text-xs shadow-sm">VÙNG CHỌN</span>
+            <span class="text-sm sm:text-base font-bold text-purple-950 dark:text-purple-100 leading-snug">${highlightText(q.hotspotText, hlTokens)}</span>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    // =========================================================================
+    // 4. LOGIC TÌM KIẾM THÔNG MINH & RENDER KẾT QUẢ
+    // =========================================================================
+    function renderQuestions() {
+      const rawQuery = searchInput.value.trim();
+
+      // Hiện/ẩn nút Dán nhanh khi ô tìm kiếm trống
+      if (rawQuery) {
+        pasteSearchBtn.classList.add("hidden");
+      } else {
+        pasteSearchBtn.classList.remove("hidden");
+      }
+
+      // 1. Khi ô tìm kiếm trống VÀ chưa chọn bộ lọc -> hiện Bảng chọn nhanh 35 mã ID
+      if (!rawQuery && !activeFilter) {
+        currentFiltered = [];
+        questionsContainer.innerHTML = "";
+        questionsContainer.classList.add("hidden");
+        emptyState.classList.add("hidden");
+        statusBar.classList.add("hidden");
+        statusBar.classList.remove("flex");
+        toggleAllExplainBtn.classList.add("hidden");
+        toggleAllExplainBtn.classList.remove("flex");
+        idleGuideState.classList.remove("hidden");
+        searchBoxWrapper.classList.remove("ring-2", "ring-emerald-500/40", "!border-emerald-500");
+        renderRecentHistory();
+        renderQuickIdGrid();
+        return;
+      }
+
+      idleGuideState.classList.add("hidden");
+      statusBar.classList.remove("hidden");
+      statusBar.classList.add("flex");
+
+      // Chuẩn hóa truy vấn số / số câu / từ khóa
+      const cleanQuery = rawQuery.replace(/^#/, "").trim();
+      const isPureDigits = /^\d+$/.test(cleanQuery);
+      const stripped45 = /^45\d{1,4}$/.test(cleanQuery) ? cleanQuery.slice(2) : cleanQuery;
+      const numMatch = /^(?:cau|c)\s*(\d{1,2})$/i.exec(removeVietnameseTones(rawQuery));
+
+      const normQuery = removeVietnameseTones(rawQuery);
+      const tokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+      const hlTokens = isPureDigits || numMatch ? [] : tokens;
+
+      // Bước lọc theo bộ lọc dạng bài (nếu có)
+      let baseList = INDEXED_QUESTIONS;
+      if (activeFilter && activeFilter !== "all") {
+        if (activeFilter === "noteV3") {
+          baseList = baseList.filter((q) => q.noteV3);
+        } else if (activeFilter === "pinned") {
+          baseList = baseList.filter((q) => pinnedIds.has(q.id));
+        } else {
+          baseList = baseList.filter((q) => q.category === activeFilter);
+        }
+      }
+
+      // Bước lọc theo từ khóa tìm kiếm
+      let filtered = baseList;
+      if (rawQuery) {
+        filtered = baseList.filter((q) => {
+          if (numMatch) {
+            return q.num === Number(numMatch[1]);
+          }
+          if (isPureDigits) {
+            return q.id.includes(stripped45) || q.fullId.includes(cleanQuery) || String(q.num) === cleanQuery;
+          }
+          return tokens.every((tk) => q.searchNorm.includes(tk) || q.searchRaw.includes(tk));
+        });
+
+        // Sắp xếp ưu tiên khớp chính xác 4 số cuối Mã ID lên đầu
+        if (isPureDigits) {
+          filtered.sort((a, b) => {
+            const getScore = (item) => {
+              if (item.id === stripped45) return 0;
+              if (item.id.startsWith(stripped45)) return 1;
+              if (item.id.endsWith(stripped45)) return 2;
+              if (item.id.includes(stripped45)) return 3;
+              if (String(item.num) === cleanQuery) return 4;
+              return 5;
+            };
+            const diff = getScore(a) - getScore(b);
+            return diff !== 0 ? diff : a.num - b.num;
+          });
+        }
+      }
+
+      currentFiltered = filtered;
+      resultCount.textContent = filtered.length;
+
+      // Hiệu ứng viền xanh lá khi khớp chính xác 1 mã ID 4 chữ số
+      const isExactIdMatch =
+        isPureDigits && filtered.length > 0 && filtered[0].id === stripped45 && stripped45.length === 4;
+
+      if (isExactIdMatch) {
+        searchBoxWrapper.classList.add("ring-2", "ring-emerald-500/40", "!border-emerald-500");
+        recordRecent(filtered[0].id);
+      } else {
+        searchBoxWrapper.classList.remove("ring-2", "ring-emerald-500/40", "!border-emerald-500");
+      }
+
+      if (filtered.length === 0) {
+        questionsContainer.innerHTML = "";
+        questionsContainer.classList.add("hidden");
+        toggleAllExplainBtn.classList.add("hidden");
+        toggleAllExplainBtn.classList.remove("flex");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      questionsContainer.classList.remove("hidden");
+      toggleAllExplainBtn.classList.remove("hidden");
+      toggleAllExplainBtn.classList.add("flex");
+
+      questionsContainer.innerHTML = filtered
+        .map((q, index) => {
+          const isExpanded = allExplanationsOpen || expandedIds.has(q.id);
+          const isPinned = pinnedIds.has(q.id);
+          const isStemExpanded = expandedQuestionStems.has(q.id);
+          const isTopExact = index === 0 && isExactIdMatch;
+
+          let cardBorder = "border-slate-200 dark:border-slate-800";
+          if (isTopExact) {
+            cardBorder = "border-emerald-400 dark:border-emerald-600 ring-2 ring-emerald-400/25";
+          } else if (q.noteV3) {
+            cardBorder = "border-amber-300 dark:border-amber-700/80 ring-1 ring-amber-400/30";
+          }
+
+          const questionHtml = compactMode
+            ? `
+              <button
+                type="button"
+                data-stem-id="${q.id}"
+                class="stem-toggle-btn w-full text-left text-xs sm:text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition ${
+                  isStemExpanded ? "" : "line-clamp-1"
+                }"
+                title="Bấm để xem/thu gọn đầy đủ đề bài"
+              >
+                <span class="font-semibold text-slate-400 dark:text-slate-500 mr-1">Đề:</span>${highlightText(q.question, hlTokens)}
+              </button>
+            `
+            : `
+              <p class="text-sm sm:text-[15px] font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${highlightText(q.question, hlTokens)}
+              </p>
+            `;
+
+          const noteV3Banner = q.noteV3
+            ? `
+              <div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <span class="text-amber-500 text-sm leading-none mt-0.5">★</span>
+                <span>${escapeHtml(q.explanation)}</span>
+              </div>
+            `
+            : "";
+
+          const answerBlockHtml = renderAnswerBlock(q, hlTokens);
+
+          return `
+            <article class="card-enter bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition-shadow p-3.5 sm:p-5">
+              <!-- Hàng trên cùng: Badge Mã ID, Số câu, Dạng bài, Mẫu nhanh Y/N, Ghim & Copy -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    data-copy-id-only="${q.fullId}"
+                    class="copy-id-btn inline-flex items-center px-2.5 py-1 rounded-xl font-mono text-sm sm:text-base font-extrabold ${
+                      isTopExact ? "bg-emerald-600 hover:bg-emerald-700" : "bg-indigo-600 hover:bg-indigo-700"
+                    } text-white tracking-wider shadow-sm transition"
+                    title="Bấm để sao chép mã đầy đủ: ${q.fullId}"
+                  >
+                    #${q.id}
+                  </button>
+                  <span class="px-2 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    Câu ${q.num}
+                  </span>
+                  <span class="px-2 py-1 rounded-xl text-[11px] sm:text-xs font-semibold border ${getCategoryBadgeClass(q.category)}">
+                    ${q.typeLabel}
+                  </span>
+                  ${renderYesNoPatternPills(q)}
+                  ${
+                    isTopExact
+                      ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200">
+                          ✓ Khớp chính xác
+                        </span>`
+                      : ""
+                  }
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-pin-id="${q.id}"
+                    class="pin-btn p-1.5 rounded-xl border transition ${
+                      isPinned
+                        ? "bg-amber-50 border-amber-300 text-amber-500 dark:bg-amber-950/60 dark:border-amber-700"
+                        : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-400 hover:text-amber-500 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700"
+                    }"
+                    title="${isPinned ? "Bỏ ghim câu này" : "Ghim câu này để xem lại"}"
+                    aria-label="Ghim câu hỏi"
+                  >
+                    <svg class="w-4 h-4" fill="${isPinned ? "currentColor" : "none"}" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-copy-id="${q.id}"
+                    class="copy-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:text-slate-300 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1"
+                    title="Sao chép đáp án câu này"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                compactMode
+                  ? `
+                    <!-- Chế độ Gọn: ĐÁP ÁN LÊN ĐẦU -->
+                    <div class="mb-2.5">${answerBlockHtml}${noteV3Banner}</div>
+                    <div class="mb-1.5">${questionHtml}</div>
+                  `
+                  : `
+                    <!-- Chế độ Đầy đủ: Đề bài -> Đáp án -->
+                    <div class="mb-3">${questionHtml}</div>
+                    <div class="mb-2.5">${answerBlockHtml}${noteV3Banner}</div>
+                  `
+              }
+
+              <!-- Thanh mở rộng Giải thích chi tiết (ẩn nút thừa nếu noteV3 đã hiện nguyên giải thích) -->
+              ${
+                q.noteV3
+                  ? ""
+                  : `
+                <div class="pt-0.5">
+                  <button
+                    type="button"
+                    data-explain-id="${q.id}"
+                    class="explain-toggle-btn inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 py-1 transition"
+                  >
+                    <svg class="w-3.5 h-3.5 transform transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <span>${isExpanded ? "Ẩn giải thích" : "Xem giải thích"}</span>
+                  </button>
+
+                  <div class="${isExpanded ? "block" : "hidden"} mt-1.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <span class="font-bold text-slate-900 dark:text-white mr-1">Giải thích:</span>
+                    ${highlightText(q.explanation, hlTokens)}
+                  </div>
+                </div>
+              `
+              }
+            </article>
+          `;
+        })
+        .join("");
+
+      // Gắn sự kiện Copy đáp án cả câu
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-copy-id");
+          const item = QUESTIONS_DATA.find((x) => x.id === targetId);
+          if (item) {
+            copyTextToClipboard(getCopyableText(item), `Đã sao chép đáp án #${item.id}!`);
+          }
+        });
+      });
+
+      // Gắn sự kiện Copy nhanh 1 đáp án trắc nghiệm khi bấm trực tiếp vào dòng đáp án
+      document.querySelectorAll(".copy-single-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const text = el.getAttribute("data-copy-single");
+          if (text) copyTextToClipboard(text, "Đã sao chép dòng đáp án!");
+        });
+      });
+
+      // Gắn sự kiện Copy mã đầy đủ 45xxxx khi bấm vào badge #ID
+      document.querySelectorAll(".copy-id-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const fullId = btn.getAttribute("data-copy-id-only");
+          if (fullId) copyTextToClipboard(fullId, `Đã sao chép mã ${fullId}!`);
+        });
+      });
+
+      // Gắn sự kiện Ghim câu hỏi
+      document.querySelectorAll(".pin-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-pin-id");
+          if (pinnedIds.has(targetId)) {
+            pinnedIds.delete(targetId);
+            showToast(`Đã bỏ ghim #${targetId}`);
+          } else {
+            pinnedIds.add(targetId);
+            showToast(`Đã ghim #${targetId} để xem lại`);
+          }
+          savePinned();
+          updateFilterPillsUI();
+          renderQuestions();
+        });
+      });
+
+      // Gắn sự kiện mở rộng đề bài trong Chế độ gọn
+      document.querySelectorAll(".stem-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-stem-id");
+          if (expandedQuestionStems.has(targetId)) {
+            expandedQuestionStems.delete(targetId);
+          } else {
+            expandedQuestionStems.add(targetId);
+          }
+          renderQuestions();
+        });
+      });
+
+      // Gắn sự kiện Mở/Đóng giải thích cho từng thẻ
+      document.querySelectorAll(".explain-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-explain-id");
+          if (allExplanationsOpen) {
+            allExplanationsOpen = false;
+            toggleAllText.textContent = "Giải thích";
+            QUESTIONS_DATA.forEach((x) => {
+              if (x.id !== targetId) expandedIds.add(x.id);
+            });
+          } else if (expandedIds.has(targetId)) {
+            expandedIds.delete(targetId);
+          } else {
+            expandedIds.add(targetId);
+          }
+          renderQuestions();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. SỰ KIỆN TÌM KIẾM, BỘ LỌC, PHÍM TẮT TOÀN CỤC & CHẾ ĐỘ SÁNG/TỐI
+    // =========================================================================
+    function clearAndFocusSearch() {
+      searchInput.value = "";
+      activeFilter = null;
+      updateFilterPillsUI();
+      renderQuestions();
+      searchInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    searchInput.addEventListener("input", renderQuestions);
+    clearSearchBtn.addEventListener("click", clearAndFocusSearch);
+    resetEmptyBtn.addEventListener("click", clearAndFocusSearch);
+    brandHomeBtn.addEventListener("click", clearAndFocusSearch);
+
+    // Nút Dán nhanh từ Clipboard
+    pasteSearchBtn.addEventListener("click", async () => {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const clipText = (await navigator.clipboard.readText()).trim();
+          if (clipText) {
+            searchInput.value = clipText;
+            renderQuestions();
+            searchInput.focus();
+            showToast("Đã dán từ Clipboard!");
+          } else {
+            showToast("Clipboard đang trống.");
+          }
+        } catch {
+          searchInput.focus();
+          showToast("Hãy nhấn Ctrl+V để dán.");
+        }
+      } else {
+        searchInput.focus();
+        showToast("Hãy nhấn Ctrl+V để dán.");
+      }
+    });
+
+    // Bộ lọc dạng câu hỏi
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const chosen = pill.getAttribute("data-filter");
+        if (activeFilter === chosen) {
+          activeFilter = null;
+        } else {
+          activeFilter = chosen;
+        }
+        updateFilterPillsUI();
+        renderQuestions();
+      });
+    });
+
+    // Nút Xem tất cả 35 câu & Đổi sắp xếp lưới ID
+    browseAllBtn.addEventListener("click", () => {
+      activeFilter = "all";
+      updateFilterPillsUI();
+      renderQuestions();
+    });
+
+    sortIdGridBtn.addEventListener("click", () => {
+      sortGridById = !sortGridById;
+      localStorage.setItem("gmetrix_genai_sort_id", sortGridById ? "1" : "0");
+      renderQuickIdGrid();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      recentIds = [];
+      localStorage.removeItem("gmetrix_genai_recent");
+      renderRecentHistory();
+      showToast("Đã xóa lịch sử tra gần đây");
+    });
+
+    // Chế độ Gọn (Ưu tiên đáp án)
+    compactModeBtn.addEventListener("click", () => {
+      compactMode = !compactMode;
+      localStorage.setItem("gmetrix_genai_compact", compactMode ? "1" : "0");
+      updateCompactModeUI();
+      renderQuestions();
+      showToast(compactMode ? "Đã bật chế độ Gọn (ưu tiên đáp án)" : "Đã chuyển về chế độ Đầy đủ");
+    });
+
+    // Mở / Đóng toàn bộ phần giải thích
+    toggleAllExplainBtn.addEventListener("click", () => {
+      allExplanationsOpen = !allExplanationsOpen;
+      if (allExplanationsOpen) {
+        toggleAllText.textContent = "Đóng giải thích";
+      } else {
+        expandedIds.clear();
+        toggleAllText.textContent = "Giải thích";
+      }
+      renderQuestions();
+    });
+
+    // Nút cuộn lên đầu trang
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) {
+        scrollTopBtn.classList.remove("hidden");
+      } else {
+        scrollTopBtn.classList.add("hidden");
+      }
+    });
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      searchInput.focus();
+    });
+
+    // Phím tắt toàn cục: Esc xóa nhanh, Enter copy kết quả #1, Ctrl+K hoặc / focus, gõ trực tiếp tự focus ô tìm
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        clearAndFocusSearch();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === "Enter" && document.activeElement === searchInput && currentFiltered.length > 0) {
+        e.preventDefault();
+        const topItem = currentFiltered[0];
+        copyTextToClipboard(getCopyableText(topItem), `Đã copy nhanh đáp án #${topItem.id}!`);
+        return;
+      }
+
+      // Gõ trực tiếp chữ/số ở bất kỳ đâu trên trang -> tự động focus vào ô tìm kiếm
+      if (
+        document.activeElement !== searchInput &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        e.key.length === 1 &&
+        /[a-zA-Z0-9#]/.test(e.key)
+      ) {
+        searchInput.focus();
+      }
+    });
+
+    // Quản lý Dark Mode / Light Mode
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const sunIcon = document.getElementById("sunIcon");
+    const moonIcon = document.getElementById("moonIcon");
+    const htmlEl = document.documentElement;
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add("dark");
+        htmlEl.classList.remove("light");
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+      } else {
+        htmlEl.classList.remove("dark");
+        htmlEl.classList.add("light");
+        sunIcon.classList.add("hidden");
+        moonIcon.classList.remove("hidden");
+      }
+    }
+
+    const savedTheme = localStorage.getItem("gmetrix_genai_theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      applyTheme(true);
+    } else {
+      applyTheme(false);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextDark = !htmlEl.classList.contains("dark");
+      applyTheme(nextDark);
+      localStorage.setItem("gmetrix_genai_theme", nextDark ? "dark" : "light");
+    });
+
+    // Khởi chạy ban đầu
+    window.addEventListener("DOMContentLoaded", () => {
+      updateCompactModeUI();
+      updatePinnedBadge();
+      updateFilterPillsUI();
+      renderQuestions();
+      searchInput.focus();
+    });
+  </script>
+</body>
+</html>
